@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Cônes de lumière spontanés</title>
+<meta name="description" content="Simulation 3D où un cône de lumière apparaît de lui-même dans un réseau de copitons qui se copient, sans position ni vitesse limite imposée. On choisit la règle de copie et la part de copies réussies, puis on regarde le cône passer d'une pyramide à une forme ronde. Page bleu pétrole et jaune, avec mesures et limites. Un second réglage laisse la dimension se choisir seule, montrée en barres. Ensembles causaux, percolation dirigée.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07363c;--deep:#04252a;--lift:#0f4a51;--line:#2b6a70;--ink:#f3f8ee;--soft:#a9cccb;--y:#f6e14b;--c:#ff7f5c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1240px;margin:auto;padding:0 16px}
+h1,h2{line-height:1.05;margin:0;text-wrap:balance;letter-spacing:-.01em}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,38px)}h3{margin:0 0 4px;font-size:19px}
+p{margin:0;max-width:66ch}header{padding:22px 0 14px}header p{color:var(--soft);margin-top:8px}a{color:var(--y)}
+#cv{display:block;width:100%;height:clamp(340px,58vh,600px);background:var(--deep);touch-action:pan-y;cursor:grab}
+#mes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--lift)}
+#mes div{padding:12px 16px}#mes b{display:block;font-size:clamp(26px,5vw,40px);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--y)}#mes span{font-size:14px;color:var(--soft);display:block;line-height:1.3}
+#dit{padding:14px 0;min-height:5.2em}
+#ctl{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:end}
+fieldset{border:0;padding:0;margin:0}legend,label{padding:0 0 6px;display:block;font-weight:500}.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--lift);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--y);color:#10282a;border-color:var(--y);font-weight:700}button:hover{border-color:var(--y)}:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+input[type=range]{width:min(300px,86vw);height:44px;margin:0;accent-color:var(--y);display:block}
+section{padding:clamp(40px,6vw,72px) 0 0}section h2+p{margin-top:10px}
+.y{background:var(--y);color:#10282a;margin-top:clamp(40px,6vw,72px);padding:clamp(36px,5vw,60px) 0}.y p{margin-top:10px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;margin-top:16px;font-variant-numeric:tabular-nums;font-weight:500}.bar i{grid-column:1/-1;height:18px;background:#0b4a51;display:block}.bar.k i{background:#c23a18}
+#eb div{display:grid;grid-template-columns:11.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin-bottom:6px;font-variant-numeric:tabular-nums}#eb i{display:block;height:20px;background:var(--y)}#eb i.q{background:var(--c)}.none{display:block;width:100%;height:320px;margin-top:16px}svg text{fill:var(--ink);font:14px "Familjen Grotesk",sans-serif}
+.cols{display:grid;gap:26px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin-top:20px}.cols p{color:var(--soft)}
+footer{padding:44px 0 60px;color:var(--soft)}
+</style></head><body><nav style="background:var(--bg);color:var(--ink);padding:10px 16px;font-size:16px"><a href="../" style="color:inherit;display:inline-block;padding:4px 0">← Le modèle des copitons</a></nav>
+<div class="in"><header><h1>Un cône de lumière que personne n'a posé</h1><p>Un seul copiton au départ, puis des copies de copies. Deux copitons qui portent la même information n'en font qu'un. Fais glisser pour tourner.</p></header></div>
+<canvas id="cv" role="img" aria-label="Copitons atteints depuis un seul copiton de départ, en trois dimensions"></canvas>
+<div id="mes"><div><b id="mn">0</b><span>copitons atteints</span></div><div><b id="md">…</b><span>dimensions mesurées, temps compris</span></div><div><b id="mr">…</b><span>vitesse la plus grande ÷ la plus petite (1 = cône rond)</span></div></div>
+<div class="in"><p id="dit"></p>
+<div id="ctl">
+<fieldset><legend>Règle de copie</legend><div class="row" id="mo"><button data-v="0" aria-pressed="false">Au hasard</button><button data-v="3" aria-pressed="true">Même information, 3 sortes de copie</button><button data-v="4" aria-pressed="false">Même information, 4 sortes</button></div></fieldset>
+<div><label for="pr">Copies réussies : <output id="po">100 %</output></label><input type="range" id="pr" min="0" max="100" step="1" value="100"></div>
+<div class="row"><button id="vu">Vue de dessus</button><button id="re">Nouveau tirage</button><button id="go">Pause</button></div>
+</div></div>
+<div class="y"><div class="in"><h2>Plus les copies échouent, plus le cône s'arrondit</h2><p>Écart entre la direction la plus rapide et la plus lente. Dans la nature, la lumière va à la même vitesse partout : le rapport vaut 1.</p>
+<div class="cols" id="ba"></div></div></div>
+<div class="in">
+<section id="evo"><h2>Et si le nombre de sortes se réglait tout seul ?</h2><p style="margin-top:10px">Ici, les sortes de copie naissent et se perdent au hasard, et chaque sorte retenue ralentit la copie. Il n'y a de place que pour 600 copitons. Change le coût, et regarde vers quelle dimension le réseau va.</p>
+<div class="cols" style="align-items:start"><div><label for="co">Ralentissement par sorte retenue : <output id="cv2">7 %</output></label><input type="range" id="co" min="0" max="20" step="1" value="7">
+<div class="row" style="margin:12px 0"><button id="e1">Repartir de 1 sorte</button><button id="e8">Repartir de 8 sortes</button></div>
+<p id="ed" style="color:var(--ink)"></p></div><div id="eb"></div></div></section>
+<section><h2>Ce qui marche et ce qui manque</h2><div class="cols">
+<div><h3>Apparu seul</h3><p>Une vitesse limite de copie, un cône, et une dimension qui reste stable. Avec des copies au hasard, rien de tel : le nombre de copitons atteints explose.</p></div>
+<div><h3>L'onde</h3><p>Avec 2 sortes de copie, la loi de copie donne l'onde de matière à 0,02 près pour une grande longueur d'onde. À courte longueur d'onde, le grain du réseau la fausse nettement.</p></div>
+<div><h3>Toujours posé</h3><p>Le ralentissement par sorte retenue, qui décide de la dimension, et le nombre limité de places. Calculé à partir des autres règles, il mène à 1 seule dimension d’espace, sauf si l’on suppose les 3 dimensions au départ. Compter les copies par sorte revient aussi à donner une adresse à chaque copiton.</p></div>
+<div><h3>Pas résolu</h3><p>Quand les sortes naissent librement, le réseau se divise en dizaines de mondes séparés, qui n'ont pas tous la même dimension. Avec 3 dimensions d'espace, le cône garde un écart d'environ 20 % et la dimension mesurée monte vers 4,5 au lieu de 4. Trop loin de ce que l'on observe.</p></div></div></section>
+<footer>Les mesures sous l’image portent sur un seul tirage et varient ; les barres sont des moyennes. À l’écran, le cône est élargi pour remplir la vue. Avec 4 sortes, l'image montre l'espace à un instant : le temps défile. Les copies qui échouent au hasard forment ce que les physiciens appellent une percolation dirigée. Voir aussi <a href="../naissance/">Naissance d'un réseau</a>.</footer></div>
+<script>{
+const $=i=>document.getElementById(i),cv=$('cv'),g=cv.getContext('2d'),fr=(x,n=1)=>x.toFixed(n).replace('.',',');
+const V3=[[1,0],[-.5,.866],[-.5,-.866]],V4=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]].map(v=>v.map(x=>x/1.732));
+let q=3,p=1,ge=[],n=0,ang=.4,inc=.36,but=.36,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,tire=null,tg=0,fini=0;
+const T=()=>q===0?11:q===3?Math.round(34+40*(1-p)):Math.round(20+60*(1-p));
+function tirage(){ // une copie = une génération de plus ; même contenu (nombre de copies de chaque sorte) = même copiton
+ const N=T();for(let e=0;e<200;e++){ge=[[Array(q||1).fill(0)]];
+  if(!q){let k=1;for(let t=1;t<=N;t++){k=Math.min(2400,Math.round(k*(1.75+.25*Math.random()))+(t<3));ge.push(Array.from({length:k},(_,i)=>[i]))}break}
+  for(let t=1;t<=N;t++){const m=new Map;for(const s of ge[t-1])for(let k=0;k<q;k++)if(Math.random()<p){const c=s.slice();c[k]++;m.set(c.join(),c)}if(!m.size)break;ge.push([...m.values()])}
+  if(ge.length>N)break}
+ lieu()}
+let P=[],lar=1;
+function lieu(){lar=1e-6;P=ge.map((l,t)=>l.map((s,i)=>{let x=0,z=0,y=0;if(!q){const r=Math.sqrt((i+.5)/l.length)*Math.sqrt(l.length),a=i*2.39996+t;x=r*Math.cos(a);z=r*Math.sin(a)}else if(q===3){for(let k=0;k<3;k++){x+=s[k]*V3[k][0];z+=s[k]*V3[k][1]}}else for(let k=0;k<4;k++){x+=s[k]*V4[k][0];y+=s[k]*V4[k][1];z+=s[k]*V4[k][2]}lar=Math.max(lar,Math.hypot(x,y,z));return[x,y,z]}))}
+function dessine(){const W=cv.clientWidth,H=cv.clientHeight,d=Math.min(2,devicePixelRatio||1);if(cv.width!==(W*d|0)||cv.height!==(H*d|0)){cv.width=W*d|0;cv.height=H*d|0}
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#04252a';g.fillRect(0,0,W,H);
+ const N=ge.length-1,s=Math.min(W*.44,H*.42),c=Math.cos(ang),o=Math.sin(ang),ci=Math.cos(inc),si=Math.sin(inc),m=Math.floor(n);
+ const pts=[];for(let t=q===4?m:0;t<=m;t++)for(const v of P[t]){const a=v[0]/lar*(q===3||!q?.85:1),z=v[2]/lar*(q===3||!q?.85:1),X=a*c-z*o,Z=a*o+z*c,Y=q===4?v[1]/lar:-.95+1.9*t/N;pts.push([X,Y*ci+Z*si,Z*ci-Y*si,q===4?.5-Z/2:t/N,t])}
+ pts.sort((a,b)=>b[2]-a[2]);const r0=q===4?3.4:pts.length>5000?1.7:pts.length>1500?2.2:3;
+ for(const v of pts){const k=3.6/(3.6+v[2]),r=r0*k,f=v[3];g.globalAlpha=v[4]===m?1:.55;g.fillStyle=`rgb(${255-9*f|0},${115+110*f|0},${92-17*f|0})`;g.beginPath();g.arc(W/2+v[0]*s*k,H/2-v[1]*s*k,r,0,7);g.fill()}
+ g.globalAlpha=1;g.fillStyle='#a9cccb';g.font='15px "Familjen Grotesk",sans-serif';if(q===4)g.fillText('Génération '+m+' : la zone atteinte dans l’espace',16,26);else if(inc<1){g.fillText(q?'Futur':'Futur (schéma)',16,26);g.fillText('Départ',16,H-14)}else g.fillText('Vue de dessus',16,26)}
+function mesure(){const m=Math.floor(n),h=m>>1;let tot=0;for(let t=0;t<=m;t++)tot+=ge[t].length;$('mn').textContent=tot.toLocaleString('fr-FR');
+ $('md').textContent=!q?'aucune':m<8?'…':fr(1+Math.log2(ge[m].length/ge[h].length));
+ if(q&&m>=8){const D=q===3?[0,1,2,3,4,5].map(k=>[Math.cos(k*Math.PI/3),0,Math.sin(k*Math.PI/3)]):[...V4,...V4.map(v=>v.map(x=>-x))],e=(t,d)=>Math.max(...P[t].map(v=>v[0]*d[0]+v[1]*d[1]+v[2]*d[2]));const f=[0,1].map(w=>{const l=D.filter((_,i)=>q===3?i%2===w:(i>3)==w);return l.reduce((a,d)=>a+e(m,d),0)/l.length});$('mr').textContent=fr(Math.max(...f)/Math.max(.01,Math.min(...f)))}else $('mr').textContent='…';
+ $('dit').textContent=!q?"Chaque nouveau copiton copie n'importe qui. Le nombre atteint double à chaque génération ou presque : aucune vitesse limite, donc aucun espace. Ici le dessin est un schéma de cette croissance, pas un cône : ces copitons n'ont pas de place.":
+ p>.85?(q===3?"Toutes les copies réussissent : un cône apparaît, mais c'est une pyramide à trois faces. Vue de dessus, c'est un triangle. Baisse les copies réussies vers 45 %.":"Avec 4 sortes, l'espace a 3 dimensions. La zone atteinte est une pyramide : une direction va 3 fois plus vite que l'autre. Baisse les copies réussies vers 34 %."):
+ p>(q===3?.5:.4)?"Des copies échouent au hasard : les pointes s'émoussent et le cône commence à s'arrondir.":
+ `Beaucoup de copies échouent : le cône ${q===3?"est presque rond":"s'approche d'une forme ronde sans l'atteindre"}, avec des bords irréguliers. Encore un peu moins de copies, et le réseau s'éteint.`}
+function bornes(){const e=$('pr');e.min=q===3?41:33;e.disabled=!q;if(p*100<e.min)p=e.min/100;e.value=p*100;$('po').textContent=Math.round(p*100)+' %'}
+function neuf(){bornes();tirage();n=run?Math.min(6,ge.length-1):ge.length-1;fini=0;mesure();dessine()}
+function image(t){if(run){const N=ge.length-1;if(n<N){n=Math.min(N,n+(q===3?.22:q===4?.16:.07));if(t-tg>250||n===N){mesure();tg=t}}else if(!fini)fini=t;else if(t-fini>12000)neuf();if(tire===null)ang+=.004}
+ inc+=(but-inc)*.12;if(run||tire!==null||Math.abs(but-inc)>.002)dessine();requestAnimationFrame(image)}
+cv.onpointerdown=e=>{tire=e.clientX;cv.setPointerCapture(e.pointerId)};cv.onpointermove=e=>{if(tire!==null){ang+=(e.clientX-tire)*.008;tire=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>tire=null;
+$('mo').onclick=e=>{const b=e.target.closest('button');if(!b)return;q=+b.dataset.v;for(const x of $('mo').children)x.setAttribute('aria-pressed',x===b);neuf()};
+$('pr').oninput=e=>{p=e.target.value/100;neuf()};
+$('vu').onclick=e=>{but=but<1?1.5:.36;e.target.textContent=but<1?'Vue de dessus':'Vue de côté'};
+$('re').onclick=neuf;$('go').onclick=e=>{run=!run;e.target.textContent=run?'Pause':'Reprendre'};if(!run)$('go').textContent='Reprendre';
+addEventListener('resize',dessine);
+$('ba').innerHTML=[['2 dimensions d’espace (3 sortes)',[[100,2],[80,1.67],[60,1.27],[50,1.18],[42,1.05]]],['3 dimensions d’espace (4 sortes)',[[100,3],[80,2.66],[60,2.23],[50,1.92],[40,1.5],[34,1.25]]]].map(([t,l])=>`<div><h3>${t}</h3>${l.map(([a,b],i)=>`<div class="bar${i===l.length-1?' k':''}" style="margin-top:8px"><span>${a} % de copies réussies</span><span>${fr(b,2)}</span><i style="width:${b/3*100}%"></i></div>`).join('')}</div>`).join('');
+neuf();requestAnimationFrame(image);
+// Sortes qui naissent et se perdent : même calcul que sortes.cpp (budget 2, 600 places, 1 copie sur 100 gagne ou perd une sorte)
+const NM=600,MO=2**50,al=()=>Math.floor(Math.random()*MO);let co=.07,pop=[],moy=[],vu=false;
+function depart(q){const K=Array.from({length:q},al);pop=Array.from({length:NM},()=>{let id=0;for(let j=0;j<60;j++)id=(id+K[Math.random()*q|0])%MO;return{id,K,s:K.reduce((a,b)=>(a+b)%MO,0)}});moy=[];montre()}
+function vie(){const vus=new Set,Q=[];for(const x of pop){const q=x.K.length,pp=Math.min(1,2/(q*(1+co*q)));for(const k of x.K)if(Math.random()<pp){let K=x.K,s=x.s;if(Math.random()<.01){if(Math.random()<.5){const z=al();K=[...K,z];s=(s+z)%MO}else if(q>1){const i=Math.random()*q|0;s=(s-K[i]+MO)%MO;K=K.filter((_,j)=>j!==i)}}const id=(x.id+k)%MO,c=id+'/'+s;if(!vus.has(c)){vus.add(c);Q.push({id,K,s})}}}
+ for(let i=0;i<Math.min(NM,Q.length);i++){const j=i+(Math.random()*(Q.length-i)|0);[Q[i],Q[j]]=[Q[j],Q[i]]}Q.length=Math.min(NM,Q.length);pop=Q;if(!pop.length)return;const h=Array(13).fill(0);for(const x of pop)h[Math.min(12,x.K.length)]++;moy.push(h.map(v=>v/pop.length));if(moy.length>300)moy.shift()}
+function montre(){if(!pop.length){$('ed').textContent='Trop de sortes à la fois : le réseau s\'est éteint. Repars de 1 sorte.';return}const h=Array(13).fill(0);if(moy.length)for(const m of moy)m.forEach((v,i)=>h[i]+=v/moy.length);else for(const x of pop)h[Math.min(12,x.K.length)]+=1/pop.length;const m=h.reduce((a,v,i)=>a+v*i,0);
+ $('eb').innerHTML=[1,2,3,4,5,6,7,8].map(q=>{const v=q===8?h.slice(8).reduce((a,b)=>a+b):h[q];return`<div><span>${q===1?'1 (temps seul)':q===8?'8 ou plus':q+' ('+(q-1)+' d’espace)'}</span><i class="${q===4?'q':''}" style="width:${Math.max(.5,v*100)}%"></i><span>${Math.round(v*100)} %</span></div>`}).join('');
+ $('ed').textContent=`En moyenne ${fr(m)} dimensions, temps compris. La barre orange est notre espace-temps. Il est le plus fréquent quand le ralentissement vaut environ 6 à 8 %.`}
+$('co').oninput=e=>{co=e.target.value/100;$('cv2').textContent=e.target.value+' %';moy=[]};$('e1').onclick=()=>depart(1);$('e8').onclick=()=>depart(8);
+depart(1);for(let i=0;i<250;i++)vie();montre();const io=new IntersectionObserver(l=>vu=l.at(-1).isIntersecting);io.observe($('evo'));let te=0;
+(function evo(t){if(vu&&run){const f=performance.now()+6;do vie();while(pop.length&&performance.now()<f);if(t-te>300){montre();te=t}}requestAnimationFrame(evo)})(0);
+}</script></body></html>

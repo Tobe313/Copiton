@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Copitons face au réel</title>
+<meta name="description" content="Banc d'essai de onze expériences classiques de mécanique quantique refaites avec le modèle des copitons, avec un verdict pour chacune : colle, en partie, diffère. Fentes de Young, effet tunnel, choix retardé, photon unique, Hong-Ou-Mandel, Bell. Graphiques comparés aux mesures de laboratoire et bouton pour rejouer les simulations. Page sombre rouge, crème et bleue.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24090d;--deep:#170508;--lift:#3b1218;--line:#6a2a31;--ink:#fdeee6;--soft:#dcb3a9;--plus:#ffd8bd;--minus:#58c4cf;--hot:#ff5a4d}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(31px,5vw,50px);max-width:19ch}h2{font-size:clamp(26px,3.4vw,38px)}h3{font-size:23px}
+p{margin:0;max-width:68ch}a{color:var(--minus)}.in{max-width:1180px;margin:auto;padding:0 16px}
+header.in{padding-block:32px 28px}header p{margin-top:12px;color:var(--soft)}
+#sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+#sum div{padding:20px 22px 24px}#sum b{display:block;font:600 27px/1.1 Spectral,Georgia,serif;margin-bottom:10px}#sum a{display:block;color:inherit;padding:5px 0;text-underline-offset:3px}
+.c1{background:var(--plus);color:#2a0b0e}.c2{background:var(--minus);color:#062429}.c3{background:#a3182a;color:#fff}
+section{padding:clamp(34px,5vw,58px) 0 0}section>.in>p{margin:10px 0 0;color:var(--soft)}
+article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:10px 40px;padding:28px 0;border-bottom:1px solid var(--line);scroll-margin-top:10px;align-items:start}
+article p{margin-top:10px}article strong{color:var(--plus)}article canvas{width:100%;height:230px;display:block;background:var(--deep);border-radius:6px}
+@media(max-width:780px){article{grid-template-columns:minmax(0,1fr)}}
+button{font:inherit;color:var(--ink);background:var(--lift);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;margin-top:14px}button:hover{border-color:var(--plus)}button:disabled{opacity:.6;cursor:default}:focus-visible{outline:3px solid var(--minus);outline-offset:2px}
+output{display:block;margin-top:8px;color:var(--minus)}
+#end{background:var(--plus);color:#2a0b0e;margin-top:56px;padding:clamp(34px,5vw,58px) 0}#end ul{margin:18px 0 0;padding:0;list-style:none;display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}#end li b{display:block;font-size:18px}
+#src{padding-block:34px 60px;font-size:15px}#src ul{padding-left:18px;margin:10px 0 0}#src li{padding:3px 0;overflow-wrap:anywhere}
+</style></head><body><nav style="background:var(--bg);color:var(--ink);padding:10px 16px;font-size:16px"><a href="../" style="color:inherit;display:inline-block;padding:4px 0">← Le modèle des copitons</a></nav>
+<header class="in"><h1>Les copitons savent faire l'onde, pas le quantum</h1><p>Onze expériences classiques refaites avec la même loi de copie, sans réglage propre à chacune pour forcer le résultat. Seul le décor change : murs, passages, sources et endroits où l'on mesure.</p></header>
+<div id="sum"></div><div id="list"></div>
+<div id="end"><div class="in"><h2>Ce qui manque au modèle</h2><ul>
+<li><b>Une particule qui ne se copie pas</b>Un photon réel donne un seul clic. Ici, une seule particule émise se multiplie et remplit toute la scène : c'est la source des écarts sur le photon unique et sur l'effet photoélectrique.</li>
+<li><b>Un lien entre particules éloignées</b>Aucune règle où chaque copiton ne lit que ses voisins ne peut dépasser S = 2 au test de Bell, si les réglages sont choisis librement. Changer t, m ou la portée n'y fera rien.</li>
+<li><b>Une masse</b>Tous les flux libres vont à peu près à la même vitesse, comme la lumière. Dans un tube étroit, la vitesse baisse quand la longueur d'onde grandit (0,52 à 0,35), comme pour un objet qui a une masse. C'est une piste sérieuse pour les électrons.</li></ul>
+<h2 style="margin-top:38px;font-size:26px">Pas testable pour l'instant</h2><p style="margin-top:8px">Stern-Gerlach demande un spin et Aharonov-Bohm un potentiel magnétique : les copitons n'ont ni l'un ni l'autre. L'effacement quantique demande de vraies paires intriquées.</p></div></div>
+<div id="src" class="in"><h3>Mesures de laboratoire citées</h3><ul>
+<li><a href="https://arxiv.org/abs/1508.05949">Hensen et al., 2015</a> : S = 2,42 ± 0,20</li>
+<li><a href="https://people.reed.edu/~beckm/QM/grangier/grangier.html">Expérience du Reed College</a>, qui reprend Grangier, Roger et Aspect (1986) : 0,0188 ± 0,0067</li>
+<li><a href="https://arxiv.org/abs/quant-ph/0610241">Jacques et al., 2007</a> : choix retardé, contraste de 94 %</li>
+<li><a href="https://nobelprize.org/uploads/2018/06/binnig-lecture.pdf">Conférence Nobel de Binnig et Rohrer</a> : courant tunnel divisé par 10 environ par ångström</li>
+<li><a href="https://en.wikipedia.org/wiki/Hong-Ou-Mandel_effect">Effet Hong-Ou-Mandel</a> et <a href="https://arxiv.org/pdf/quant-ph/0603048">photons indépendants, 2006</a></li>
+<li><a href="https://openstax.org/books/university-physics-volume-3/pages/6-2-photoelectric-effect">Effet photoélectrique, OpenStax</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Davisson-Germer_experiment">Davisson et Germer</a> et <a href="https://www.doi.org/10.1103/REVMODPHYS.60.1067">diffraction de neutrons, 1988</a></li></ul>
+<p style="margin-top:16px">Les fentes de Young et le détecteur se manipulent en 3D dans <a href="../young/">Copitons et fentes de Young</a>. Le bouton « Rejouer » refait le calcul sur ton appareil avec moins de tirages.</p></div>
+<script>
+{
+const CR = '#ffd8bd', BL = '#58c4cf', RD = '#ff5a4d', SO = '#dcb3a9';
+const range = (a, b, n = 60) => Array.from({ length: n + 1 }, (_, i) => a + (b - a) * i / n);
+// Graphiques : pts = points mesurés, line = courbe. Les nombres viennent des simulations faites avec exp.js.
+const X = [
+ { g: 1, id: 'young', n: 'Fentes de Young', real: "Des franges, à la place prévue par la longueur d'onde.", here: "Douze réglages de t, du rythme et de l'écart entre les fentes : la première frange tombe où Young la prévoit, à 10 % près au pire. Contraste de 0,77 à 0,94.",
+   c: { x: 'Position prévue', y: 'Position mesurée', s: [{ line: [[8, 8], [27, 27]], c: BL, t: 'prévision' }, { pts: [[12, 11.6], [10.8, 9.9], [14.5, 13.1], [17.1, 16.5], [19.8, 18.3], [22.6, 23.5], [25.5, 25.6], [18.3, 18.1], [9, 9.1], [8, 8.4], [10.1, 9.4], [15.9, 16]], c: CR, t: 'copitons' }] } },
+ { g: 1, id: 'which', n: 'Savoir par quelle fente', real: "Dès qu'un appareil distingue les deux chemins, les franges disparaissent.", here: "Même résultat, par la rencontre avec le flux détecteur. Une réserve : ici le détecteur rend le flux de sa fente environ 7 fois plus fort, ce qu'un bon détecteur réel ne fait pas.",
+   c: { bars: [['Sans détecteur', .9, CR], ['Avec détecteur', .03, CR]], max: 1, y: 'Visibilité des franges' } },
+ { g: 1, id: 'slit', n: 'Fente unique et incertitude', real: "Plus on resserre la fente, plus le faisceau s'étale derrière : c'est la relation de Heisenberg.", here: "Le faisceau passe de 11 à 34 de demi-largeur quand la fente passe de 13 à 5. La tendance suit le calcul de diffraction, avec des écarts allant jusqu'à 26 % pour la fente la plus étroite (34 au lieu de 27).", run: 1,
+   c: { x: 'Largeur de la fente', y: 'Demi-largeur du faisceau', y0: 0, s: [{ line: [[5, 27], [7, 19], [9, 14], [11, 12], [13, 10]], c: BL, t: 'diffraction' }, { pts: [[5, 34], [7, 18], [9, 17], [11, 12], [13, 11]], c: CR, t: 'copitons' }] } },
+ { g: 1, id: 'tunnel', n: 'Effet tunnel', real: "Une particule traverse une barrière qu'elle ne devrait pas franchir, avec une chance qui chute exponentiellement avec l'épaisseur. Au microscope à effet tunnel, le courant est divisé par 10 environ par ångström.", here: "La barrière est un passage trop étroit pour l'onde. Le flux transmis chute bien exponentiellement : 20 %, 3,5 %, 0,66 %, 0,12 % pour des longueurs 2, 4, 6 et 8. La pente est à 8 % près celle attendue.", run: 1,
+   c: { x: 'Longueur du passage étroit', y: 'Part transmise', log: 1, s: [{ line: [[0, 1], [8, Math.exp(-.8774 * 8)]], c: BL, t: 'exponentielle attendue' }, { pts: [[0, 1], [2, .1976], [4, .0355], [6, .00662], [8, .00121]], c: CR, t: 'copitons' }] } },
+ { g: 1, id: 'choice', n: 'Choix retardé de Wheeler', real: "On décide de mélanger ou non les deux chemins après que le photon s'y est engagé. Le résultat suit la décision, comme si elle avait été prise au départ.", here: "Décider pendant que le flux est dans les bras, avant qu'il n'atteigne la zone de mélange, donne le même résultat à moins de 0,1 % près. Rien ne remonte le temps : le flux a toujours pris les deux bras.", run: 1,
+   c: { x: 'Longueur du déphaseur', y: 'Part au détecteur 1', y0: 0, y1: 1, s: [{ line: [[0, .5], [8, .122], [16, .108], [25, .367], [33, .615], [42, .744], [50, .709], [58, .61], [66, .521]], c: BL, t: 'mélange, décidé avant' }, { line: [[0, .5], [8, .442], [16, .441], [25, .429], [33, .422], [42, .413], [50, .404], [58, .397], [66, .388]], c: SO, t: 'sans mélange' }, { pts: [[0, .5], [8, .122], [16, .108], [25, .367], [33, .615], [42, .744], [50, .709], [58, .61], [66, .521]], c: CR, t: 'mélange, décidé après' }] } },
+ { g: 2, id: 'levels', n: "Niveaux d'énergie dans une boîte", real: "Un électron enfermé n'a que certaines énergies. Dans une boîte cubique, les premières sont dans les rapports 1, 2, 3 et 3,67.", here: "Les niveaux séparés apparaissent bien, aux fréquences prévues par la loi de copie. Mais leurs rapports sont 1, 1,41, 1,72 et 1,90 : ce sont ceux de la lumière dans une cavité, pas ceux d'un électron.", run: 1,
+   c: { x: 'Numéro du niveau', y: 'Énergie (niveau 1 = 1)', y0: 0, s: [{ line: [[1, 1], [2, 2], [3, 3], [4, 3.667]], c: BL, t: 'électron réel' }, { pts: [[1, 1], [2, 1.411], [3, 1.723], [4, 1.901]], c: CR, t: 'copitons' }] } },
+ { g: 2, id: 'speed', n: "Longueur d'onde et vitesse", real: "Pour un électron ou un neutron, la longueur d'onde est inversement proportionnelle à la vitesse (de Broglie). La lumière, elle, garde sa vitesse.", here: "Le flux libre garde à peu près sa vitesse, 0,57 à 0,65 par tic, quand la longueur d'onde double presque. Il se comporte comme la lumière, pas comme la matière.", run: 1,
+   c: { x: "Longueur d'onde", y: 'Vitesse', y0: 0, s: [{ line: range(4, 7.7).map(l => [l, .57 * 4 / l]), c: BL, t: 'loi des électrons' }, { pts: [[4, .570], [5.5, .640], [7.7, .652]], c: CR, t: 'copitons' }] } },
+ { g: 3, id: 'photo', n: 'Effet photoélectrique', real: "Sous une certaine fréquence, aucun électron n'est arraché, quelle que soit l'intensité de la lumière.", here: "Aucun seuil : une source lente finit toujours par déclencher des clics, il suffit de l'augmenter. Le flux n'a pas de paquets d'énergie liés à son rythme.", run: 1,
+   c: { x: 'Particules par émission', y: 'Clics (échelle relative)', log: 1, logx: 1, s: [{ line: [[1e3, 181], [1e4, 17241], [1e5, 1720927]], c: RD, t: 'source lente (20 tics)' }, { line: [[1e3, 88], [1e4, 7955], [1e5, 795128]], c: BL, t: 'source rapide (5 tics)' }, { pts: [[1e3, 181], [1e4, 17241], [1e5, 1720927]], c: CR }] } },
+ { g: 3, id: 'split', n: 'Photon unique sur une lame', real: "Un photon part d'un côté ou de l'autre, presque jamais des deux. L'indice de coïncidence mesuré est de 0,019 ; toute onde classique donne au moins 1.", here: "L'indice vaut 1,00, que la source émette 1 ou 100 000 particules. Une seule particule émise est copiée partout et atteint toujours les deux détecteurs.", run: 1,
+   c: { bars: [['Copitons', 1, CR], ['Laboratoire', .0188, BL]], max: 1.1, y: 'Indice de coïncidence' } },
+ { g: 3, id: 'pair', n: 'Deux photons jumeaux (Hong-Ou-Mandel)', real: "Deux photons identiques sortent toujours ensemble du même côté : les coïncidences tombent à zéro dans l'idéal, et à 0,17 dans l'expérience citée.", here: "Elles baissent seulement à 0,57 ± 0,03. Des ondes classiques de phases indépendantes ne peuvent pas descendre sous 0,5.", run: 1,
+   c: { bars: [['Flux décalés', .946, CR], ['Flux ensemble', .568, CR], ['Limite des ondes', .5, SO], ['Laboratoire', .17, BL]], max: 1.1, y: 'Coïncidences' } },
+ { g: 3, id: 'bell', n: 'Inégalités de Bell', real: "Deux particules intriquées ont des résultats trop liés pour toute explication locale : S = 2,42 ± 0,20, au-dessus de la limite 2.", here: "S = 1,35 avec la règle d'impact habituelle. Même en forçant chaque station à choisir son détecteur le plus éclairé, S = 1,94. Aucune des deux ne passe 2.", run: 1,
+   c: { bars: [['Copitons', 1.346, CR], ['Copitons, choix forcé', 1.944, CR], ['Limite locale', 2, SO], ['Laboratoire', 2.42, BL]], max: 2.9, y: 'Valeur de S' } }];
+const G = [0, ['Colle au réel', "Le flux des copitons est une onde. Tout ce qui ne demande qu'une onde fonctionne."], ['Colle en partie', "L'effet existe, mais avec les nombres de la lumière et non ceux de la matière."], ['Diffère du réel', "Ces expériences montrent que la lumière et la matière viennent en quanta indivisibles, parfois liés à distance. Le modèle n'a ni l'un ni l'autre."]];
+const $ = i => document.getElementById(i);
+$('sum').innerHTML = [1, 2, 3].map(g => `<div class="c${g}"><b>${G[g][0]} : ${X.filter(x => x.g === g).length}</b>${X.filter(x => x.g === g).map(x => `<a href="#${x.id}">${x.n}</a>`).join('')}</div>`).join('');
+$('list').innerHTML = [1, 2, 3].map(g => `<section><div class="in"><h2>${G[g][0]}</h2><p>${G[g][1]}</p>${X.filter(x => x.g === g).map(x => `<article id="${x.id}"><div><h3>${x.n}</h3><p><strong>Monde réel.</strong> ${x.real}</p><p><strong>Copitons.</strong> ${x.here}</p>${x.run ? `<button data-r="${x.id}">Rejouer ici</button><output id="o-${x.id}"></output>` : ''}</div><canvas id="c-${x.id}" role="img" aria-label="${x.n} : ${x.c.y}"></canvas></article>`).join('')}</div></section>`).join('');
+const num = v => v >= 1000 || (v > 0 && v < .01) ? '10' + String(Math.round(Math.log10(v))).replace(/./g, d => ({ '-': '⁻' })[d] || '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]) : v.toLocaleString('fr-FR', { maximumFractionDigits: 2 });
+function draw(x) {
+  const c = $('c-' + x.id), w = c.clientWidth, h = c.clientHeight, k = Math.min(2, devicePixelRatio), g = c.getContext('2d'), d = x.c; c.width = w * k; c.height = h * k; g.scale(k, k); g.font = '14px Karla,sans-serif'; g.textBaseline = 'middle';
+  g.fillStyle = SO; g.fillText(d.y, 14, 18);
+  if (d.bars) { const n = d.bars.length, st = (h - 44) / n, L = Math.min(150, w * .4); d.bars.forEach(([t, v, col], i) => { const y = 36 + st * (i + .5), b = Math.min(28, st * .6), W = v / d.max * (w - L - 74); g.fillStyle = SO; g.fillText(t, 14, y); g.fillStyle = col; g.fillRect(L + 10, y - b / 2, Math.max(2, W), b); g.fillStyle = '#fdeee6'; g.fillText(num(v), L + 18 + W, y); }); return; }
+  const all = d.s.flatMap(s => s.pts || s.line), fx = d.logx ? Math.log10 : v => v, fy = d.log ? Math.log10 : v => v, xs = all.map(p => fx(p[0])), ys = all.map(p => fy(p[1]));
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = d.y0 ?? Math.min(...ys), y1 = d.y1 ?? Math.max(...ys) * (d.log ? 1 : 1.05); const names = d.s.filter(s => s.t);
+  const T = 40 + 19 * names.length, px = v => 56 + (fx(v) - x0) / (x1 - x0) * (w - 80), py = v => h - 42 - (fy(v) - y0) / (y1 - y0) * (h - 42 - T);
+  names.forEach((s, i) => { g.fillStyle = s.c; g.fillRect(14, 36 + 19 * i, 12, s.pts ? 12 : 3); g.fillText(s.t, 34, 40 + 19 * i); });
+  g.strokeStyle = '#6a2a31'; g.fillStyle = SO; const inv = v => d.log ? 10 ** v : v;
+  for (const f of [0, .5, 1]) { const v = inv(y0 + (y1 - y0) * f), y = py(v); g.beginPath(); g.moveTo(52, y); g.lineTo(w - 14, y); g.stroke(); g.textAlign = 'right'; g.fillText(num(+v.toPrecision(2)), 46, y); }
+  g.textAlign = 'center'; [x0, x1].forEach(q => { const v = d.logx ? 10 ** q : q; g.fillText(num(v), px(v), h - 26); }); g.fillText(d.x, (w + 40) / 2, h - 12);
+  for (const s of d.s) { if (s.line) { g.strokeStyle = s.c; g.lineWidth = 2.5; g.beginPath(); s.line.forEach(p => g.lineTo(px(p[0]), py(p[1]))); g.stroke(); } else { g.fillStyle = s.c; s.pts.forEach(p => { g.beginPath(); g.arc(px(p[0]), py(p[1]), 5, 0, 7); g.fill(); }); } }
+  g.textAlign = 'left';
+}
+const ro = new ResizeObserver(() => X.forEach(draw)); ro.observe($('list')); if (document.fonts) document.fonts.ready.then(() => X.forEach(draw));
+$('list').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.r, o = $('o-' + id), W = new Worker('exp.js'); b.disabled = true; o.textContent = 'Calcul en cours…';
+  const end = t => { o.textContent = t; b.disabled = false; W.terminate(); };
+  W.onmessage = ({ data: d }) => 'done' in d ? o.textContent = `Calcul en cours… ${Math.round(d.done * 100)} %` : end('Sur ton appareil : ' + d.text); W.onerror = () => end("Le calcul n'a pas pu se faire dans ce navigateur."); W.postMessage(id); });
+}
+</script></body></html>

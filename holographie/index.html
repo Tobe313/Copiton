@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Copitons holographiques</title>
+<meta name="description" content="Boule 3D de copitons à faire tourner, où l'information du volume se lit depuis la surface. On éclaire une partie de la surface pour voir quels copitons intérieurs deviennent lisibles, ou on remplit le volume jusqu'à ce que le centre devienne illisible, comme un trou noir. Page bleu pétrole et corail, avec résultats mesurés, ce qui est posé, ce qui échoue, test de l'attraction entre deux masses, et comparaison aux expériences.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07343c;--deep:#042329;--lift:#0f4a54;--line:#2b6873;--ink:#f1fbf7;--soft:#a9cdcc;--lit:#ffe3a6;--hot:#ff7657}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.06;margin:0;font-weight:700;text-wrap:balance}h1{font-size:clamp(33px,5vw,52px)}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:19px;line-height:1.25;margin:0 0 6px}
+p{margin:0;max-width:66ch}a{color:inherit;text-underline-offset:3px}
+.in{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+#top{display:grid;gap:20px 40px;padding-top:26px;padding-bottom:48px}
+#top header p{color:var(--soft);margin-top:12px}
+#cv{display:block;width:100%;height:clamp(340px,56vh,600px);background:var(--deep);border-radius:14px;touch-action:pan-y;cursor:grab}
+@media(min-width:960px){#top{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:center;padding-top:40px}#stage{grid-row:1/3}#top header{align-self:end}#ctl{align-self:start}}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:600;color:var(--ink);background:var(--lift);border:1px solid var(--line);border-radius:8px;min-height:46px;padding:0 16px;cursor:pointer}
+button:hover{border-color:var(--lit)}button[aria-pressed=true]{background:var(--lit);border-color:var(--lit);color:#132a2c}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label{display:block;font-weight:600;margin-top:16px}input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--hot)}
+#say{min-height:6em;margin-top:6px}#say b{color:var(--lit);font-variant-numeric:tabular-nums}
+.band{padding-block:clamp(40px,6vw,76px)}.pale{background:var(--lit);color:#132a2c}.deep{background:var(--deep)}
+.lead{margin-top:12px}.two{display:grid;gap:34px 52px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));margin-top:28px;align-items:start}
+svg{display:block;width:100%;height:300px}
+.cols{display:grid;gap:26px 44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));padding:0;margin:26px 0 0;list-style:none}
+.cols li{border-top:2px solid var(--line);padding-top:12px}.cols p{color:var(--soft)}
+.big{font-size:clamp(38px,5vw,58px);font-weight:700;line-height:1;margin-bottom:8px;color:var(--hot);font-variant-numeric:tabular-nums}.pale .big{color:#b2331a}
+dl{margin:26px 0 0}dl div{display:grid;grid-template-columns:minmax(0,1fr);gap:2px 28px;padding:14px 0;border-top:1px solid var(--line)}dt{font-weight:700}dd{margin:0}dd.v{color:var(--lit);font-weight:600}dd.v.no{color:var(--hot)}dd:last-child{color:var(--soft)}
+@media(min-width:760px){dl div{grid-template-columns:minmax(0,1fr) 190px minmax(0,2fr)}}
+footer{color:var(--soft);padding-bottom:60px}
+</style></head><body><nav style="background:var(--bg);color:var(--ink);padding:10px 16px;font-size:16px"><a href="../" style="color:inherit;display:inline-block;padding:4px 0">← Le modèle des copitons</a></nav>
+<div class="in" id="top">
+<header><h1>L'intérieur est écrit sur la surface</h1><p>Cette boule contient des copitons jetés au hasard. Chacun mélange ce que ses liens transportent. On n'a le droit de lire que les points de la surface. Fais tourner la boule, puis change la part éclairée.</p></header>
+<div id="stage"><canvas id="cv" role="img" aria-label="Boule de copitons en 3D : points de surface éclairés ou non, copitons intérieurs lisibles ou non"></canvas></div>
+<div id="ctl"><div class="row" id="mode"><button data-m="0" aria-pressed="true">Lire depuis la surface</button><button data-m="1" aria-pressed="false">Remplir le volume</button></div>
+<label for="sl" id="lb">Surface éclairée</label><input type="range" id="sl" min="0" max="100" step="2" value="50">
+<p id="say" aria-live="polite">Calcul du réseau en cours…</p></div>
+</div>
+<div class="band pale"><div class="in"><h2>Un volume ne contient pas plus que sa surface</h2>
+<p class="lead">Je donne une unité d'information à chaque copiton d'un cube, puis je compte ce qui se lit de l'extérieur. Tant que le cube est petit, tout sort. À partir de 7 copitons de côté, le compte suit exactement la surface. Ce plafond vient d'une seule hypothèse&nbsp;: un lien transporte une quantité limitée.</p>
+<svg id="g1" role="img" aria-label="Information lisible selon le côté du cube, comparée au volume et à la surface"></svg></div></div>
+<div class="band"><div class="in"><h2>Ce qui apparaît sans être ajouté</h2><ul class="cols">
+<li><div class="big">2D → 3D</div><h3>Une profondeur</h3><p>Sur une surface plate où l'on copie entre voisins, l'information partagée par deux disques dépend surtout d'un seul nombre, leur distance en profondeur. Pour des disques de tailles 1 à 3, l'écart reste de ± 11 % à distance égale. Avec une copie freinée par une masse, il atteint un facteur 9 et la profondeur disparaît.</p></li>
+<li><div class="big">0,4 %</div><h3>Un trou noir quand on chauffe</h3><p>Sur un anneau de copitons chauffé, l'information d'un arc suit la longueur calculée autour d'un trou noir, à 0,4 % près et sans réglage. Cet espace n'a que deux dimensions, et cette courbe est commune à beaucoup de modèles.</p></li>
+<li><div class="big">Jamais deux</div><h3>L'information est partagée, pas copiée</h3><p>Aucun copiton intérieur n'est lisible à la fois depuis une partie de la surface et depuis le reste. Le mot « copie » devient « partage », ce que la mécanique quantique exige.</p></li></ul>
+<div class="two"><div><h3>L'anneau chauffé et le trou noir</h3><svg id="g2" role="img" aria-label="Information ajoutée par la chaleur selon la longueur de l'arc : mesures et courbe du trou noir"></svg></div>
+<div><h3>Les fentes de Young, lues sur une feuille</h3><p>J'enregistre l'onde des deux fentes sur une surface, puis je recalcule l'écran sans regarder les fentes. L'interfrange vaut 4,7 des deux façons.</p><p style="margin-top:12px">Il faut au moins deux copitons par longueur d'onde. Avec un espacement de 0,5 longueur d'onde, l'erreur est de 0,6 %. À 0,8, les franges sont détruites.</p><p style="margin-top:12px">L'onde elle-même est posée ici : la surface la conserve, elle ne l'explique pas.</p></div></div></div></div>
+<div class="band pale" id="masses"><div class="in"><h2>Deux masses s'influencent en profondeur, mais pas à distance</h2>
+<p class="lead">J'ai donné une loi du temps aux copitons : ils échangent leur information par groupes de quatre, au hasard. Le même test avec une copie simple sert de témoin.</p>
+<div class="two"><div><h3>En profondeur, le signe attendu de la gravité</h3><svg id="g3" role="img" aria-label="Effet d'une masse sur une autre selon le temps, avec mélange et avec copie simple"></svg><p>Avec le mélange, le passage d'une masse perturbe de plus en plus la suivante, comme deux masses qui tombent vers un trou noir. L'effet croît avec la masse : 1,8 fois pour une masse double, 2,2 fois pour une triple. Avec la copie simple, il reste presque nul.</p></div>
+<div><h3>Sur la surface, rien qui ressemble à Newton</h3><div id="fo"></div><p style="margin-top:16px">L'énergie d'interaction change de signe à chaque lien et devient environ 8 fois plus faible. Sa portée est d'environ un demi-lien. Elle ne suit pas non plus l'énergie des masses : l'écart est d'un facteur 2.</p></div></div></div></div>
+<div class="band deep"><div class="in"><h2>Face aux expériences</h2><dl id="cmp"></dl></div></div>
+<div class="band"><div class="in"><h2>Ce qui bloque encore</h2><ul class="cols">
+<li><h3>Aucune règle ne réussit tout</h3><p>La copie simple entre voisins a un temps et une profondeur, mais une particule ajoutée n'y courbe rien : 0,00 mesuré, contre 0,13 attendu avec la gravité. Le mélange par groupes de quatre fait tomber les masses en profondeur, mais chaque amas y tombe presque seul : les masses éloignées ne se sentent pas.</p></li>
+<li><h3>Notre univers n'a pas cette forme</h3><p>L'holographie la mieux établie décrit un espace à courbure négative, avec un bord. C'est aussi la profondeur trouvée ici. Le nôtre est presque plat et son expansion accélère : la surface qui le décrirait n'est pas connue. La boule du haut est plate, mais elle ne règle que le partage de l'information.</p></li>
+<li><h3>Deux dimensions restent posées</h3><p>La troisième vient de la surface. Rien n'explique encore pourquoi la surface en a deux.</p></li></ul></div></div>
+<footer><div class="in"><p>Travaux proches : <a href="https://arxiv.org/abs/1601.01694">réseaux de tenseurs aléatoires</a>, <a href="https://arxiv.org/abs/1312.7856">gravité tirée de l'intrication</a>, <a href="https://arxiv.org/abs/1505.04753">équilibre d'intrication et équation d'Einstein</a>, <a href="https://arxiv.org/abs/1703.08503">mesures du Holometer</a>, <a href="https://arxiv.org/abs/1609.07832">amas mélangeurs en réseau</a>, <a href="https://arxiv.org/abs/1802.01198">pourquoi les choses tombent</a>. La boule est calculée dans ton navigateur ; les autres chiffres viennent de calculs faits à part.</p></div></footer>
+<script src="reseau.js"></script><script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d'),fr=v=>v.toLocaleString('fr-FR'),V=[.35,.5,.79];
+$('cmp').innerHTML=[['Fentes de Young','Colle','Franges conservées sur la surface. L\'onde est posée.'],
+['Information d\'un trou noir','Colle','Proportionnelle à la surface, comme la formule de Bekenstein et Hawking. Le coefficient 1/4 n\'est pas retrouvé. Cette formule est admise, pas mesurée directement.'],
+['Attraction en 1/r²','Diffère','Avec la loi du temps essayée, l\'interaction s\'éteint en un demi-lien et change de signe. L\'argument de Verlinde donnerait bien 1/r², car la surface d\'une sphère croît ici comme r puissance 2,00 ± 0,01, mais il pose la force au lieu de la produire.'],
+['Lumière près du Soleil, Mercure, ondes gravitationnelles','Pas simulées','Le théorème de Jacobson donne l\'équation d\'Einstein, donc 1,75″ et 43″, si l\'information d\'une petite boule est à l\'équilibre. Je n\'ai pas vérifié que les copitons remplissent cette condition.'],
+['Test de Bell','Non refait','Le réseau est quantique par construction. Le bon résultat serait donc posé, pas découvert.'],
+['Flou de l\'espace (Holometer)','Contrainte',"Le Holometer n'a vu aucun tremblement transversal de l'espace, avec une limite plus fine que la taille de Planck, pour la famille de modèles testée. Les copitons de surface ne doivent donc pas en produire."]].map(([a,v,t])=>`<div><dt>${a}</dt><dd class="v${v==='Colle'?'':' no'}">${v}</dd><dd>${t}</dd></div>`).join('');
+let m=0,val=[50,1],ry=-.5,rx=.25,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches,ok=null,A=[],pret=false,drag=null;
+const b=new Boule(3),h=b.bord.map(p=>p[0]*V[0]+p[1]*V[1]+p[2]*V[2]),ordre=h.map((_,i)=>i).sort((i,j)=>h[j]-h[i]);
+function calc(){
+ const v=val[m];$('sl').value=v;A=Array(b.B).fill(m===1);
+ if(!m){const k=Math.round(v/100*b.B);ordre.slice(0,k).forEach(i=>A[i]=true)}
+ $('lb').textContent=m?`Information par copiton : ${v}`:`Surface éclairée : ${v} %`;
+ if(!pret)return;
+ if(m){const r=b.remplir(v),n=r.ok.filter(x=>x).length;ok=r.ok;$('say').innerHTML=`Tu demandes <b>${r.demande}</b> unités, la surface en compte <b>${b.B}</b> et en laisse lire <b>${r.lisible}</b>. `+(n===b.n?'Tout est lisible : le volume est encore peu rempli.':`Il reste <b>${n}</b> copitons entièrement lisibles sur ${b.n}, surtout près du bord. L'intérieur sombre joue le rôle d'un trou noir.`)}
+ else{ok=b.lire(A);const n=ok.filter(x=>x).length,q=b.lire(A.map(x=>!x)).filter(x=>x).length;$('say').innerHTML=`Depuis la partie éclairée, on lit <b>${n}</b> copitons sur ${b.n}, un à la fois. Depuis la partie sombre, on en lit <b>${q}</b>. Aucun n'est dans les deux listes.`}
+ draw()}
+function draw(){const d=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==(W*d|0)||cv.height!==(H*d|0)){cv.width=W*d|0;cv.height=H*d|0}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ const s=Math.min(W,H-30)*.44/b.R,cy=Math.cos(ry),sy=Math.sin(ry),cx=Math.cos(rx),sx=Math.sin(rx),pr=p=>{const X=p[0]*cy+p[2]*sy,Z=-p[0]*sy+p[2]*cy;return[W/2+X*s,H/2+10-(p[1]*cx-Z*sx)*s,(p[1]*sx+Z*cx)/b.R]};
+ const x=b.x.map(pr),e=b.bord.map(pr);c.fillStyle='#0a3d46';c.beginPath();c.arc(W/2,H/2+10,b.R*s,0,7);c.fill();
+ const pt=(q,r,col,a)=>{c.globalAlpha=a;c.fillStyle=col;c.beginPath();c.arc(q[0],q[1],r,0,7);c.fill()};
+ const surf=f=>e.forEach((q,i)=>{if(f===(q[2]>0))pt(q,(A[i]?4.2:3)*(1+.25*q[2]),A[i]?'#ffe3a6':'#4d8c96',f?1:.4)});surf(false);
+ c.lineWidth=1;for(const[i,j]of b.liens){const l=ok&&ok[i]&&ok[j];c.globalAlpha=l?.5:.28;c.strokeStyle=l?'#ff7657':'#5f9aa2';c.beginPath();c.moveTo(x[i][0],x[i][1]);c.lineTo(x[j][0],x[j][1]);c.stroke()}
+ x.map((q,i)=>[q,i]).sort((p,q)=>p[0][2]-q[0][2]).forEach(([q,i])=>{const l=ok&&ok[i];pt(q,(l?7:5.5)*(1+.3*q[2]),l?'#ff7657':'#021518',1);if(!l){c.strokeStyle='#5f9aa2';c.stroke()}});
+ surf(true);c.globalAlpha=1;c.font='600 15px "Familjen Grotesk",sans-serif';c.fillStyle='#ff7657';c.fillText('Lisible',14,24);c.fillStyle='#a9cdcc';c.fillText('Illisible',74,24);c.textAlign='right';c.fillStyle='#ffe3a6';c.fillText('Surface éclairée',W-14,24);c.textAlign='left'}
+function prep(){if(!b.avance(24)){$('say').textContent=`Calcul du réseau : ${Math.round(b.c/b.E*100)} %`;draw();return setTimeout(prep)}pret=true;calc()}
+function tick(){if(auto&&!drag&&!document.hidden&&cv.getBoundingClientRect().bottom>0){ry+=.004;draw()}requestAnimationFrame(tick)}
+cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];auto=false;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-drag[0])*.01;rx=Math.max(-1.4,Math.min(1.4,rx+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY];draw()});
+for(const t of['pointerup','pointercancel'])cv.addEventListener(t,()=>drag=null);
+$('mode').addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;m=+q.dataset.m;for(const o of $('mode').children)o.setAttribute('aria-pressed',o===q);const s=$('sl');s.min=m?1:0;s.max=m?4:100;s.step=m?1:2;calc()});
+$('sl').addEventListener('input',e=>{val[m]=+e.target.value;calc()});
+const T=(x,y,s,f,a)=>`<text x="${x}" y="${y}" fill="${f}" font-size="15" font-weight="600" text-anchor="${a||'start'}">${s}</text>`,ln=(a,col,w,d)=>`<polyline points="${a.map(q=>q.map(z=>z.toFixed(1)).join()).join(' ')}" fill="none" stroke="${col}" stroke-width="${w}" ${d?'stroke-dasharray="7 6"':''}/>`;
+function charts(){
+ let g=$('g1'),w=g.clientWidth,X=L=>44+(L-2)/8*(w-64),Y=v=>262-v/1000*236;const Ls=[2,3,4,5,6,7,8,9,10],R=[8,27,64,125,216,294,384,486,600];
+ g.innerHTML=[0,500,1000].map(v=>`<line x1="44" x2="${w-20}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d2b87c"/>`+T(38,Y(v)+5,v,'#5b5230','end')).join('')+[2,4,6,8,10].map(L=>T(X(L),284,L,'#5b5230','middle')).join('')+ln(Ls.map(L=>[X(L),Y(L**3)]),'#132a2c',2,1)+ln(Ls.map(L=>[X(L),Y(6*L*L)]),'#132a2c',2)+R.map((v,i)=>`<circle cx="${X(Ls[i])}" cy="${Y(v)}" r="7" fill="#b2331a"/>`).join('')+T(X(9)-16,Y(800),'Volume','#132a2c','end')+T(X(3),Y(150),'Surface','#132a2c','middle')+T(X(9.2),Y(400),'Lisible','#b2331a','middle')+T(w-20,298,'Côté du cube','#5b5230','end');
+ g=$('g2');w=g.clientWidth;X=L=>34+L/250*(w-50);Y=v=>256-v/9*232;const D=[[.01,[.0216,.0835,.2974,.9067,1.6097],'Tiède'],[.02,[.0835,.2976,.9073,2.3535,3.8956],'Chaud'],[.04,[.2984,.9104,2.3612,5.494,8.7228],'Très chaud']],L5=[20,40,80,160,240];
+ g.innerHTML=[0,4,8].map(v=>`<line x1="34" x2="${w-16}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2b6873"/>`+T(26,Y(v)+5,v,'#a9cdcc','end')).join('')+[80,160,240].map(l=>T(X(l),278,l,'#a9cdcc','middle')).join('')+D.map(([t,a,n])=>{const q=[];for(let l=2;l<=245;l+=3){const z=Math.PI*l*t;q.push([X(l),Y(Math.log(Math.sinh(z)/z)/3)])}const z=Math.PI*175*t;return ln(q,'#ffe3a6',2.5)+a.map((v,i)=>`<circle cx="${X(L5[i])}" cy="${Y(v)}" r="6" fill="#ff7657"/>`).join('')+T(X(175)-12,Y(Math.log(Math.sinh(z)/z)/3)-12,n,'#f1fbf7','end')}).join('')+T(40,20,'Points : mesure','#ff7657')+T(40,40,'Ligne : trou noir','#ffe3a6')+T(w-16,297,'Longueur de l\'arc','#a9cdcc','end');
+ g=$('g3');w=g.clientWidth;X=t=>44+t/12*(w-62);Y=v=>256-v*226;const t9=[0,1.5,3,4.5,6,7.5,9,10.5,12],q4=[-.02,.083,.324,.585,.777,.885,.939,.966,.98],q2=[0,.009,.018,.019,.017,.015,.021,.022,.016],pt=(a,k)=>ln(a.map((v,i)=>[X(t9[i]),Y(v)]),k,3)+a.map((v,i)=>`<circle cx="${X(t9[i])}" cy="${Y(v)}" r="5" fill="${k}"/>`).join('');
+ g.innerHTML=[0,.5,1].map(v=>`<line x1="44" x2="${w-18}" y1="${Y(v)}" y2="${Y(v)}" stroke="#d2b87c"/>`+T(38,Y(v)+5,v*100+'%','#5b5230','end')).join('')+[0,3,6,9,12].map(t=>T(X(t),280,t,'#5b5230','middle')).join('')+pt(q4,'#b2331a')+pt(q2,'#132a2c')+T(X(5.2),Y(.6),'Mélange par quatre','#b2331a')+T(X(12),Y(.06),'Copie simple','#132a2c','end')+T(w-18,298,'Temps','#5b5230','end')}
+$('fo').innerHTML=[['1 lien','attire',100],['2 liens','repousse',12],['3 liens','attire',1.5]].map(([a,b,v],i)=>`<div style="margin-top:14px"><b>${a} : ${b}</b><div style="display:grid;gap:4px;margin-top:4px"><i style="display:block;height:18px;width:${v}%;background:#b2331a"></i><i style="display:block;height:6px;width:${100/(i+1)}%;background:#132a2c"></i></div></div>`).join('')+'<p style="margin-top:12px">Barre rouge : énergie d\'interaction calculée. Trait sombre : celle de Newton, en 1/r. Les deux partent de la même valeur à 1 lien.</p>';
+const ro=new ResizeObserver(()=>{charts();draw()});ro.observe($('g1'));ro.observe($('g2'));ro.observe($('g3'));ro.observe(cv);
+calc();draw();setTimeout(prep,30);requestAnimationFrame(tick);
+}
+</script></body></html>

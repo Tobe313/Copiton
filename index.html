@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Le modèle des copitons</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Un espace fait de copitons qui se copient : règles, résultats, échecs, et neuf simulations à manipuler dans le navigateur.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Karla:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24090d;--deep:#170508;--line:#6a2a31;--ink:#fdeee6;--soft:#dcb3a9;--cy:#6fd0da}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Karla,system-ui,sans-serif;overflow-wrap:break-word}
+a{color:var(--cy);text-underline-offset:3px}a:focus-visible,.tw:focus-visible{outline:2px solid var(--cy);outline-offset:3px}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,60px);margin:0 0 14px}h2{font-size:clamp(27px,3.4vw,36px);margin:56px 0 14px}h3{font-size:22px;margin:34px 0 10px}
+.in{max-width:1160px;margin:auto;padding:0 18px}header{padding:52px 0 8px}header p{max-width:62ch;margin:0 0 10px;font-size:19px}.date{color:var(--soft);font-size:16px!important}
+.sims{background:var(--deep);padding:12px 0 44px;margin-top:36px}.sims h2{margin-top:32px}.sims h3{color:var(--soft);font-size:20px}
+.sims ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 22px}
+.sims a{display:block;color:var(--ink);text-decoration:none}.sims img{display:block;width:100%;height:auto;border-radius:6px;margin-bottom:10px}
+.sims strong{display:block;font-size:18px;text-decoration:underline;text-decoration-color:var(--cy);text-underline-offset:4px}.sims span{color:var(--soft)}
+.doc{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px;padding-bottom:80px}
+.toc{position:sticky;top:0;align-self:start;padding-top:64px;font-size:16px}.toc a{display:block;padding:6px 0;color:var(--soft)}
+main>p,main>ul,main>ol{max-width:68ch}main li{margin:6px 0}main li p{margin:0}
+.tw{overflow-x:auto;margin:18px 0}table{border-collapse:collapse;width:100%;min-width:440px;font-size:16px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:9px 18px 9px 0;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500}
+@media(max-width:820px){.doc{display:block}.toc{position:static;padding-top:36px}header{padding-top:34px}}
+</style></head><body>
+<div class="in"><header><h1>Le modèle des copitons</h1><p>Et si l’espace était fait de petits éléments, les copitons, qui se contentent de copier ce qu’émettent les autres ? Voici les règles essayées, ce qu’elles retrouvent de la physique connue, ce qu’elles ratent, et les simulations à manipuler.</p><p class="date">Texte du 26 déc. 2026. Ce travail est exploratoire et n’a pas été relu par des physiciens.</p><p><a href="#l-essentiel">Lire le document</a></p></header></div>
+<section class="sims"><div class="in"><h2>Les simulations</h2><h3>Version actuelle du modèle</h3><ul><li><a href="./hasard/"><img src="./img/hasard.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons au hasard</strong><span>Les franges de Young, sur un réseau sans grille.</span></a></li><li><a href="./dimension-cachee/"><img src="./img/dimension-cachee.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons à dimension cachée</strong><span>Un petit anneau caché en chaque point donne une charge et une masse.</span></a></li><li><a href="./naissance/"><img src="./img/naissance.jpg" alt="" width="640" height="400" loading="lazy"><strong>Naissance d’un réseau</strong><span>La loi de naissance construit un réseau, un copiton à la fois.</span></a></li></ul><h3>Pistes séparées</h3><ul><li><a href="./cones/"><img src="./img/cones.jpg" alt="" width="640" height="400" loading="lazy"><strong>Cônes de lumière spontanés</strong><span>Une vitesse limite apparaît sans être imposée.</span></a></li><li><a href="./holographie/"><img src="./img/holographie.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons holographiques</strong><span>L’information d’un volume se lit depuis sa surface.</span></a></li><li><a href="./couleur/"><img src="./img/couleur.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons et couleur</strong><span>Trois aiguilles par copiton enferment les quarks.</span></a></li></ul><h3>Premières versions, sur une grille</h3><ul><li><a href="./young/"><img src="./img/young.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons et fentes de Young</strong><span>La première simulation 3D, avec un détecteur aux fentes.</span></a></li><li><a href="./face-au-reel/"><img src="./img/face-au-reel.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons face au réel</strong><span>Onze expériences quantiques comparées au laboratoire.</span></a></li><li><a href="./quantique-relativite/"><img src="./img/quantique-relativite.jpg" alt="" width="640" height="400" loading="lazy"><strong>Copitons, quantique et relativité</strong><span>Lumière déviée, Mercure, spin, hydrogène et trou noir.</span></a></li></ul></div></section>
+<div class="in doc"><nav class="toc" aria-label="Sommaire"><a href="#l-essentiel">L’essentiel</a><a href="#les-regles-actuelles">Les règles actuelles</a><a href="#ce-que-le-modele-reproduit">Ce que le modèle reproduit</a><a href="#ce-qui-a-echoue-et-ce-qui-a-change">Ce qui a échoué, et ce qui a changé</a><a href="#ce-qui-manque">Ce qui manque</a><a href="#theories-proches-et-suite-possible">Théories proches et suite possible</a></nav><main><h2 id="l-essentiel">L’essentiel</h2>
+<p>Le modèle tient aujourd’hui en deux lois : une loi de copie et une loi de naissance. Des copitons placés au hasard dans l’espace et le temps, qui se copient sans grille ni horloge commune, reproduisent les franges de Young, la masse, l’effet d’un champ électrique et la chute près d’une masse.</p>
+<p>Trois réserves comptent autant que ces réussites :</p>
+<ul>
+<li><strong>Aucune prédiction propre.</strong> Les deux lois rejoignent des théories connues : les ensembles causaux et la relativité d’Einstein.</li>
+<li><strong>Une naissance encore théorique.</strong> La loi de naissance sait lire un espace courbé, mais seule, elle ne fabrique pas d’espace : il faut lui imposer les cônes de lumière.</li>
+<li><strong>Des résultats à refaire.</strong> Les niveaux 2 et 3 de l’hydrogène et l’expérience de Stern-Gerlach viennent de l’ancienne grille, abandonnée depuis.</li>
+</ul>
+<h2 id="les-regles-actuelles">Les règles actuelles</h2>
+<p>La consigne de départ reste valable : une règle ajoutée s’applique partout, sans exception.</p>
+<h3 id="le-decor">Le décor</h3>
+<p>Un copiton est un événement : un point de l’espace à un instant. Les copitons sont jetés au hasard, et seul compte l’ordre « qui a pu copier qui ». La distance n’est pas donnée au départ : elle se lit dans le temps de copie et dans le nombre de copitons.</p>
+<h3 id="la-loi-de-copie">La loi de copie</h3>
+<ol>
+<li><strong>Copie directe :</strong> si aucun copiton ne s’intercale entre deux copitons, la copie compte double.</li>
+<li><strong>Un seul copiton intercalé :</strong> la copie est retranchée, avec le même poids.</li>
+<li><strong>Deux copitons intercalés ou plus :</strong> rien n’est copié directement.</li>
+<li><strong>Phase :</strong> ce qui est copié est une aiguille qui tourne. Des aiguilles opposées s’annulent.</li>
+<li><strong>Masse :</strong> une particule qui a une masse est réémise à chaque étape, avec un poids négatif égal au carré de sa masse.</li>
+<li><strong>Charge :</strong> le champ électrique fait tourner l’aiguille un peu plus à chaque copie. Une partie de la copie est aussi réémise, selon le champ autour de son trajet.</li>
+<li><strong>Impact :</strong> la probabilité d’un impact est le carré du solde reçu.</li>
+</ol>
+<h3 id="la-loi-de-naissance">La loi de naissance</h3>
+<p>Les copitons naissent de façon que le total d’un comptage soit extrême, c’est-à-dire qu’un petit changement ne le modifie pas. Ce comptage porte sur le nombre de copitons intercalés entre deux autres.</p>
+<h3 id="les-regles-quantiques-venues-de-la-grille">Les règles quantiques venues de la grille</h3>
+<p>Deux règles écrites pour la grille restent valables sur le réseau au hasard, où Bell et les photons jumeaux ont été refaits. La première peut être remplacée par la règle « un seul sens de rotation », décrite dans la partie « D’où vient le solde partagé ». La seconde reste posée :</p>
+<ul>
+<li><strong>Solde partagé :</strong> deux particules émises ensemble gardent un seul solde, même éloignées.</li>
+<li><strong>Clic unique :</strong> un paquet ne donne qu’un impact, puis s’éteint partout. Cette règle n’a pas été testée à part sur le réseau au hasard.</li>
+</ul>
+<h2 id="ce-que-le-modele-reproduit">Ce que le modèle reproduit</h2>
+<h3 id="sur-le-reseau-au-hasard-version-actuelle">Sur le réseau au hasard, version actuelle</h3>
+<p>Ces résultats sont des simulations faites avec la loi de copie actuelle.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Résultat du modèle</th>
+<th>Attendu</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Écart entre les franges de Young</td>
+<td>juste à 3 % près</td>
+<td>formule de Young</td>
+</tr>
+<tr>
+<td>Voile parasite entre les franges, réseau fin</td>
+<td>25 % de la frange la plus claire</td>
+<td>0 %</td>
+</tr>
+<tr>
+<td>Vitesse limite de la matière, écart sur c² avec la lumière</td>
+<td>−0,2 ± 0,2 %</td>
+<td>0 %</td>
+</tr>
+<tr>
+<td>Rotation de l’aiguille dans un champ électrique</td>
+<td>0,98 à 1,00 fois la valeur prévue</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Onde d’une particule légère</td>
+<td>à 6 ± 3 % de la théorie</td>
+<td>théorie de Klein-Gordon</td>
+</tr>
+<tr>
+<td>Onde d’une particule plus lourde</td>
+<td>environ 1,4 fois trop forte</td>
+<td>théorie de Klein-Gordon</td>
+</tr>
+<tr>
+<td>Chute près d’une masse</td>
+<td>0,0239 ± 0,0013</td>
+<td>0,025</td>
+</tr>
+<tr>
+<td>Ralentissement de la lumière rapporté à celui des horloges</td>
+<td>2,09 ± 0,11</td>
+<td>2</td>
+</tr>
+</tbody></table></div>
+<p>Pour la chute, les copitons ont été placés comme le veut Einstein. Le test montre que la matière suit bien cet espace, pas que le modèle le fabrique.</p>
+<p>La chute est donnée en unités du réseau : c’est la variation du rythme des horloges d’un copiton au suivant.</p>
+<h3 id="bell-et-photons-jumeaux">Bell et photons jumeaux</h3>
+<p>Les deux lois et le solde partagé vont ensemble, sans horloge commune.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test sur le réseau au hasard</th>
+<th>Modèle</th>
+<th>Théorie idéale</th>
+<th>Laboratoire</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bell, S avec solde partagé</td>
+<td>2,836 ± 0,013</td>
+<td>2,828</td>
+<td>2,42</td>
+</tr>
+<tr>
+<td>Bell, S avec une copie séparée par photon</td>
+<td>1,41 ± 0,02</td>
+<td>2 au plus</td>
+<td>2,42</td>
+</tr>
+<tr>
+<td>Photons jumeaux, coïncidences, onde de 20 copitons</td>
+<td>0,69 ± 0,02</td>
+<td>0</td>
+<td>0,17</td>
+</tr>
+<tr>
+<td>Photons jumeaux, coïncidences, onde de 28 copitons</td>
+<td>0,48 ± 0,03</td>
+<td>0</td>
+<td>0,17</td>
+</tr>
+<tr>
+<td>Photons jumeaux, coïncidences, onde de 40 copitons</td>
+<td>0,29 ± 0,01</td>
+<td>0</td>
+<td>0,17</td>
+</tr>
+</tbody></table></div>
+<p>Les coïncidences qui restent viennent du voile dû au hasard. Le voile mesuré sur un seul photon les prévoit : 0,67, 0,47 et 0,29. Il diminue comme le carré de la finesse du réseau, donc elles tendraient vers 0 sur un réseau très fin. C’est une extrapolation.</p>
+<p>Pour Bell, lire d’abord le photon de gauche ou celui de droite donne le même résultat, aux incertitudes près. La valeur de S vient du solde partagé, pas du réseau. La lame de verre des photons jumeaux a été remplacée par deux sources et deux détecteurs, ce qui revient au même en théorie.</p>
+<h3 id="d-ou-vient-le-solde-partage">D’où vient le solde partagé</h3>
+<p>Le solde partagé peut se déduire de la copie, au prix d’une règle plus simple. C’est vérifié avec une dimension d’espace, et avec trois dans un espace en forme de tube étroit.</p>
+<p><strong>Règle candidate, un seul sens de rotation :</strong> on compare ce qu’un copiton copie d’un autre et ce que l’autre copie de lui, puis on ne garde que les aiguilles qui tournent dans un même sens. C’est <a href="https://arxiv.org/abs/0909.0944">une construction déjà connue</a> sur ces réseaux. La loi de copie ne change pas.</p>
+<p>Un lien apparaît alors entre des copitons qui n’ont jamais pu se copier. Aucun solde partagé n’est ajouté dans ces essais :</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test, avec une source qui vibre</th>
+<th>Une dimension d’espace</th>
+<th>Trois dimensions d’espace, en tube</th>
+<th>Copies séparées</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Bell, S en coïncidences</td>
+<td>2,668 ± 0,008</td>
+<td>2,10 ± 0,01</td>
+<td>2 au plus</td>
+</tr>
+<tr>
+<td>Photons jumeaux, coïncidences restantes</td>
+<td>0,39 ± 0,03</td>
+<td>0,47 ± 0,01</td>
+<td>0,5 au moins</td>
+</tr>
+</tbody></table></div>
+<p>Les valeurs en trois dimensions viennent de 3 réseaux neufs d’environ 14 000 copitons, avec des réglages fixés d’avance sur un autre réseau. Un second critère, qui ne dépend pas des coïncidences, confirme le lien : il vaut 1,15, alors que des copies séparées restent sous 1.</p>
+<p>Deux limites restent :</p>
+<ul>
+<li><strong>Un tube, pas un espace ouvert :</strong> deux des trois directions se referment sur elles-mêmes au bout de 3 copitons. Dans un espace ouvert de 4 000 copitons au plus, S ne dépassait pas 1,25.</li>
+<li><strong>Une valeur encore basse :</strong> le réseau garde du bruit, et S monte quand il grandit. La valeur idéale est 2,83, et le laboratoire mesure 2,42.</li>
+</ul>
+<p>Cette règle s’applique au réseau entier d’un seul coup. L’action à distance n’est donc pas expliquée par un mécanisme local, elle est contenue dans la règle. Un message caché plus rapide que la lumière, mais de vitesse finie, est <a href="https://arxiv.org/abs/1110.3795">exclu par un théorème</a>, sauf à permettre de vrais messages plus rapides que la lumière.</p>
+<h3 id="courbure-lue-par-comptage">Courbure lue par comptage</h3>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Espace</th>
+<th>Courbure attendue</th>
+<th>Courbure lue</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rempli de matière</td>
+<td>6</td>
+<td>6,6 ± 0,3</td>
+</tr>
+<tr>
+<td>Rempli de deux fois plus de matière</td>
+<td>12</td>
+<td>9,6 ± 0,3</td>
+</tr>
+<tr>
+<td>Vide, étiré comme près d’une masse</td>
+<td>0</td>
+<td>0,0 ± 0,5</td>
+</tr>
+</tbody></table></div>
+<p>Ces valeurs sont corrigées du décalage mesuré dans un espace plat. Il a fallu faire la moyenne de plus de 40 000 réseaux par cas.</p>
+<h3 id="atome-d-hydrogene-et-spin">Atome d’hydrogène et spin</h3>
+<p>Sur le réseau au hasard, le premier niveau de l’hydrogène et l’effet d’un champ magnétique sur le spin sont justes à environ 3 % près. Les essais sont faits en trois dimensions ouvertes, dans une boule de 13 copitons de rayon.</p>
+<p><strong>Règle du spin :</strong> l’électron porte deux aiguilles, et le champ électrique ou magnétique décale leur réémission. C’est une forme connue de l’équation de Dirac, donc une règle reprise et non déduite.</p>
+<p><strong>Règle de charge complétée :</strong> faire tourner l’aiguille le long d’une copie en ligne droite oublie une partie du champ. Chaque copie reçue est donc aussi réémise, avec un poids calculé d’après le champ autour de son trajet. Sans cet ajout, l’erreur existe même sur un réseau infiniment fin.</p>
+<p><strong>Poids de réémission corrigés :</strong> la loi de copie alourdit un peu les particules. Les poids de la masse et du champ sont donc calculés pour redonner la bonne masse. Ils ne sont pas ajustés sur l’atome.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Mesure ÷ théorie</th>
+<th>Avant correction</th>
+<th>Après correction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Énergie de liaison sans spin, force 82</td>
+<td>0,71</td>
+<td>0,99 ± 0,02</td>
+</tr>
+<tr>
+<td>Énergie de liaison sans spin, force 41</td>
+<td>0,85</td>
+<td>1,00 ± 0,03</td>
+</tr>
+<tr>
+<td>Effet du spin dans l’atome, force 82</td>
+<td>0,33 ± 0,02</td>
+<td>0,65 ± 0,01</td>
+</tr>
+<tr>
+<td>Effet du spin dans l’atome, force 41</td>
+<td>0,92 ± 0,04</td>
+<td>0,86 ± 0,03</td>
+</tr>
+<tr>
+<td>Facteur g du spin, champ fort</td>
+<td>1,23 ± 0,02</td>
+<td>1,01 ± 0,02</td>
+</tr>
+<tr>
+<td>Facteur g du spin, champ faible</td>
+<td>1,19 ± 0,01</td>
+<td>0,98 ± 0,01</td>
+</tr>
+</tbody></table></div>
+<p>La force est donnée en multiples de la vraie valeur, 1/137. La théorie est calculée dans la même boule, avec le même proton. Chaque valeur corrigée vient de 3 réseaux.</p>
+<p>L’effet du spin dans l’atome reste trop faible. Un proton deux fois plus gros ne corrige pas ce défaut : on obtient environ 0,75. La cause reste donc inconnue. La vraie force, 1, demanderait un atome bien trop grand pour la simulation.</p>
+<h3 id="un-champ-du-proton-fabrique-par-les-copitons">Un champ du proton fabriqué par les copitons</h3>
+<p>L’atome tient aussi quand le réseau fabrique lui-même le champ du proton. Le proton émet une charge à rythme régulier, et chaque émission est copiée par la même loi que la lumière.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Distance au proton, en copitons</th>
+<th>Champ fabriqué ÷ loi de Coulomb</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1,25</td>
+<td>0,77</td>
+</tr>
+<tr>
+<td>2,25</td>
+<td>0,91</td>
+</tr>
+<tr>
+<td>3,25</td>
+<td>0,96</td>
+</tr>
+<tr>
+<td>5 à 9</td>
+<td>0,98 à 1,02</td>
+</tr>
+</tbody></table></div>
+<p>En moyenne, le réseau retrouve donc la loi en 1/distance, sauf tout près du proton, où il adoucit le champ. En un point donné, le bruit est aussi fort que le champ. L’électron le supporte, car il en fait la moyenne sur beaucoup de copies.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Énergie de liaison ÷ théorie, 4 réseaux par ligne</th>
+<th>Champ fabriqué</th>
+<th>Champ imposé de même forme</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Force 82, sans spin</td>
+<td>0,99 ± 0,01</td>
+<td>0,99 ± 0,01</td>
+</tr>
+<tr>
+<td>Force 82, avec spin</td>
+<td>1,01 ± 0,01</td>
+<td>1,00 ± 0,01</td>
+</tr>
+<tr>
+<td>Force 41, sans spin</td>
+<td>1,03 ± 0,01</td>
+<td>1,00 ± 0,01</td>
+</tr>
+<tr>
+<td>Force 41, avec spin</td>
+<td>1,04 ± 0,01</td>
+<td>1,01 ± 0,01</td>
+</tr>
+</tbody></table></div>
+<p>La rotation de l’aiguille vient entièrement du champ fabriqué. La petite réémission qui complète la règle de charge utilise encore la forme moyenne de ce champ. C’est aussi le cas de l’effet du spin, sauf dans 3 réseaux sur 8. La charge du proton, sa position et sa taille restent posées.</p>
+<h3 id="gravite-avec-un-temps-commun-a-tous">Gravité, avec un temps commun à tous</h3>
+<p>Ces résultats supposent que tous les copitons partagent le même instant. Les trois premiers viennent de calculs. Les ondes ont été simulées, pour une gravité faible.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Modèle</th>
+<th>Einstein</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Orbite de Mercure, par siècle</td>
+<td>43,0″</td>
+<td>43,0″</td>
+</tr>
+<tr>
+<td>Lumière déviée au bord du Soleil</td>
+<td>1,75″</td>
+<td>1,75″</td>
+</tr>
+<tr>
+<td>Taille de l’ombre d’un trou noir</td>
+<td>identique</td>
+<td>référence</td>
+</tr>
+<tr>
+<td>Forme des ondes gravitationnelles</td>
+<td>juste à 2 à 20 % près selon l’angle</td>
+<td>étirement et compression</td>
+</tr>
+</tbody></table></div>
+<p>L’accord est en grande partie posé : ces règles traduisent l’équation d’Einstein en nombre de copitons.</p>
+<h3 id="sur-l-ancienne-grille-a-refaire-sur-le-reseau-au-hasard">Sur l’ancienne grille, à refaire sur le réseau au hasard</h3>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Expérience</th>
+<th>Grille</th>
+<th>Laboratoire</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Détecteur aux fentes</td>
+<td>les franges disparaissent</td>
+<td>elles disparaissent</td>
+</tr>
+<tr>
+<td>Photon unique, double clic</td>
+<td>0</td>
+<td>0,019</td>
+</tr>
+<tr>
+<td>Stern-Gerlach</td>
+<td>deux taches</td>
+<td>deux taches</td>
+</tr>
+<tr>
+<td>Aharonov-Bohm, champ réglé à 180°</td>
+<td>franges décalées de 180°</td>
+<td>180°</td>
+</tr>
+<tr>
+<td>Hydrogène, niveaux 1, 2 et 3</td>
+<td>1 / 0,24 / 0,10</td>
+<td>1 / 0,25 / 0,11</td>
+</tr>
+</tbody></table></div>
+<p>Le laboratoire n’atteint pas les valeurs idéales à cause des défauts des appareils. Pour l’hydrogène, la force électrique a été réglée 23 fois trop forte, afin que l’atome tienne dans la simulation.</p>
+<h2 id="ce-qui-a-echoue-et-ce-qui-a-change">Ce qui a échoué, et ce qui a changé</h2>
+<p>Chaque échec a conduit à une règle plus précise.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Idée essayée</th>
+<th>Pourquoi elle échoue</th>
+<th>Ce qui la remplace</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Copier sans signe</td>
+<td>Les particules se diffusent, sans franges</td>
+<td>L’aiguille qui tourne</td>
+</tr>
+<tr>
+<td>Copier seulement de voisin à voisin</td>
+<td>Bell plafonne à 2, le laboratoire mesure 2,42</td>
+<td>Le solde partagé, qui agit à distance</td>
+</tr>
+<tr>
+<td>Une grille régulière</td>
+<td>Une particule chargée va 0,44 % moins vite que la lumière, quel que soit t. <a href="https://arxiv.org/abs/2106.12350">Des photons de 1,4 PeV</a> l’excluent</td>
+<td>Le réseau au hasard</td>
+</tr>
+<tr>
+<td>Copier seulement les liens directs, avec le même poids</td>
+<td>L’onde d’une particule qui a une masse s’amplifie toute seule</td>
+<td>La copie retranchée quand un copiton s’intercale</td>
+</tr>
+<tr>
+<td>Une vitesse de copie qui dépend de la particule</td>
+<td>Lumière et ondes gravitationnelles vont à la même vitesse, à environ 10⁻¹⁵ près</td>
+<td>Une vitesse qui dépend de ce qui passe à cet endroit</td>
+</tr>
+<tr>
+<td>Un seul nombre pour le temps occupé d’un copiton</td>
+<td>Mauvaises ondes gravitationnelles</td>
+<td>Un compte direction par direction</td>
+</tr>
+<tr>
+<td>Une portée égale au temps libre</td>
+<td>Pas de vrai trou noir</td>
+<td>Une portée calculée direction par direction</td>
+</tr>
+<tr>
+<td>Un comptage nul en chaque point du vide</td>
+<td>Il accepte aussi une mauvaise déviation de la lumière</td>
+<td>Un total du comptage extrême</td>
+</tr>
+</tbody></table></div>
+<p>Le calcul des 0,44 % ne tient pas compte du spin et s’arrête au premier ordre. Il n’a pas été refait avec l’agitation du vide sur le réseau au hasard.</p>
+<h2 id="ce-qui-manque">Ce qui manque</h2>
+<h3 id="pose-a-la-main">Posé à la main</h3>
+<ul>
+<li>La masse des particules, la charge (la valeur 1/137) et la force de la gravité.</li>
+<li>La probabilité d’impact au carré, reprise de la mécanique quantique.</li>
+<li>Le mur des fentes : seuls les copitons des fentes recopient la source.</li>
+<li>Les cônes de lumière et les trois dimensions de l’espace.</li>
+</ul>
+<h3 id="pourquoi-trois-dimensions">Pourquoi trois dimensions</h3>
+<p>Les copitons qui choisissent leurs voisins ne forment pas d’espace 3D : on obtient des amas ou du désordre. En revanche, la copie est la plus fidèle en trois dimensions. La ressemblance calculée entre le message émis et le message reçu est de 83 % en 2D, 100 % en 3D et 92 % en 4D. Cela dit pourquoi la 3D serait la meilleure, pas comment elle apparaît.</p>
+<p>Deux règles ont été essayées pour que le réseau aille de lui-même vers la 3D. Les deux échouent :</p>
+<ul>
+<li><strong>Chaque lien se renforce s’il améliore les copies, et s’affaiblit sinon.</strong> La dimension ne change jamais. Affaiblir un peu une direction l’étire sans la supprimer, et la copie devient d’abord un peu moins bonne.</li>
+<li><strong>Chaque copiton imite les liens de son voisin le mieux servi.</strong> Sur 12 essais, aucun ne finit entièrement en 3D, et la dimension gagnante change avec les réglages. Près des frontières entre zones, les échos brouillent les copies.</li>
+</ul>
+<p>La copie fidèle à toute distance reste donc un principe posé, qui désigne la 3D sans la fabriquer. La piste est arrêtée là : ajuster une règle jusqu’à obtenir trois dimensions ne prouverait rien.</p>
+<h3 id="faire-naitre-un-reseau-entier">Faire naître un réseau entier</h3>
+<p>La loi de naissance, utilisée seule, ne fabrique pas d’espace. L’essai est un tirage au sort pesé par le comptage, sur 40 à 160 copitons. La version quantique de la loi n’est pas simulée.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Ce qui est imposé</th>
+<th>Ce qui naît</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Rien, copies libres</td>
+<td>Quelques couches, pas un espace : 2,4 dimensions pour l’ensemble, environ 11 pour un petit morceau</td>
+</tr>
+<tr>
+<td>Cônes de lumière, comptage faible</td>
+<td>Un espace-temps plat et uniforme : 2,0 dimensions mesurées avec 1 d’espace, 4,0 avec 3 d’espace, temps compris</td>
+</tr>
+<tr>
+<td>Cônes de lumière, comptage fort</td>
+<td>Un écrasement brusque en couches, qui arrive plus tôt quand le réseau grandit</td>
+</tr>
+</tbody></table></div>
+<p>Dans l’espace plat obtenu avec 1 dimension d’espace, l’onde de matière suit la théorie à 0,04 près, pour une onde qui part de 1. Ce basculement était <a href="https://arxiv.org/abs/1908.11647v1">déjà connu</a>.</p>
+<h3 id="des-cones-de-lumiere-sans-les-imposer">Des cônes de lumière sans les imposer</h3>
+<p>Une règle de copie fait apparaître une vitesse limite : deux copitons qui portent la même information sont un seul copiton. L’information est le nombre de copies reçues de chaque sorte, et une copie peut échouer. C’est une piste séparée, pas une règle du modèle actuel.</p>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Vitesse la plus grande ÷ la plus petite, selon la direction</th>
+<th>Toutes les copies réussissent</th>
+<th>Beaucoup échouent</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>2 dimensions d’espace</td>
+<td>2,0</td>
+<td>1,05</td>
+</tr>
+<tr>
+<td>3 dimensions d’espace</td>
+<td>3,0</td>
+<td>environ 1,25</td>
+</tr>
+</tbody></table></div>
+<p>La lumière réelle donne 1. Avec 3 dimensions d’espace, le cône n’est donc pas assez rond, et la dimension mesurée monte vers 4,5 au lieu de 4, temps compris. L’onde n’a été testée qu’avec 1 dimension d’espace : juste à 0,02 près à grande longueur d’onde, fausse à courte longueur d’onde.</p>
+<h3 id="une-dimension-qui-se-regle-seule-mais-pas-a-trois">Une dimension qui se règle seule, mais pas à trois</h3>
+<p>Dans cette piste, la dimension est le nombre de sortes de copie. Si les sortes naissent et se perdent au hasard, et si chaque sorte retenue ralentit la copie, ce nombre se stabilise seul. Il vaut 4, temps compris, pour un ralentissement d’environ 6 à 8 % par sorte.</p>
+<p>Ce ralentissement a ensuite été calculé à partir des autres règles, et l’explication échoue :</p>
+<ul>
+<li><strong>En comptant les nombres à copier selon la dimension</strong>, le réseau choisit 2 dimensions, soit 1 seule d’espace.</li>
+<li><strong>En reprenant la liste de notre monde</strong>, on retrouve 4. Mais cette liste suppose déjà 4 dimensions, et celle d’un monde à 3 dimensions redonne 3.</li>
+</ul>
+<p>Les trois dimensions d’espace restent donc posées à la main, et la piste est arrêtée.</p>
+<h3 id="pas-encore-teste-sur-le-reseau-au-hasard">Pas encore testé sur le réseau au hasard</h3>
+<ul>
+<li>Les niveaux 2 et 3 de l’hydrogène, et l’expérience de Stern-Gerlach.</li>
+<li>L’agitation quantique du vide.</li>
+<li>L’effet de l’électron sur le proton, et de son propre champ sur lui-même.</li>
+<li>Une orbite complète et un trou noir.</li>
+</ul>
+<h3 id="essais-en-cours">Essais en cours</h3>
+<div class="tw" tabindex="0"><table>
+<thead>
+<tr>
+<th>Essai</th>
+<th>État au 26 décembre 2026</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Liens renforcés par les bonnes copies, pour voir si la 3D apparaît</td>
+<td>terminé : la 3D n’apparaît pas</td>
+</tr>
+<tr>
+<td>Variante holographique : copitons sur une surface</td>
+<td>une profondeur apparaît, la gravité n’est pas obtenue ; l’attraction de deux masses est en cours de test</td>
+</tr>
+<tr>
+<td>Force entre quarks (chromodynamique)</td>
+<td>en cours, sans conclusion</td>
+</tr>
+</tbody></table></div>
+<h2 id="theories-proches-et-suite-possible">Théories proches et suite possible</h2>
+<h3 id="ce-qui-existe-deja">Ce qui existe déjà</h3>
+<ul>
+<li><strong><a href="https://arxiv.org/abs/1903.11544">Ensembles causaux</a> :</strong> l’espace-temps y est aussi un ensemble d’événements au hasard, reliés par leur ordre. C’est la théorie la plus proche du modèle actuel.</li>
+<li><strong><a href="https://arxiv.org/abs/0806.3083">Propagation sur ces réseaux</a> :</strong> la copie de lien en lien y est déjà étudiée pour des particules.</li>
+<li><strong><a href="https://arxiv.org/abs/1001.2725">Courbure par comptage</a> :</strong> la loi de naissance reprend cette formule. Son lien avec l’équation d’Einstein est une conjecture.</li>
+<li><strong><a href="https://arxiv.org/abs/gr-qc/0605006">Absence de direction privilégiée</a> :</strong> ce théorème explique pourquoi le réseau au hasard évite le défaut de la grille.</li>
+</ul>
+<p>L’idée de départ, un espace fait d’éléments qui se copient, a donc mené à une piste que des physiciens explorent déjà. Faire naître un espace réaliste à partir d’une telle règle reste pour eux une question ouverte.</p>
+<h3 id="deux-suites-possibles">Deux suites possibles</h3>
+<ol>
+<li><strong>Refaire Bell dans un espace ouvert à trois dimensions.</strong> Le solde partagé n’est plus nécessaire dans un tube étroit. Un espace ouvert demande bien plus de copitons, et une autre méthode de calcul.</li>
+<li><strong>Chercher si le voile dû au hasard serait mesurable.</strong> C’est la seule piste actuelle vers une prédiction, et rien ne dit encore qu’elle serait propre aux copitons.</li>
+</ol>
+<h3 id="pages-interactives">Pages interactives</h3>
+<ul>
+<li><a href="./young/">Copitons et fentes de Young</a> (ancienne grille)</li>
+<li><a href="./face-au-reel/">Copitons face au réel</a> (ancienne grille)</li>
+<li><a href="./hasard/">Copitons au hasard</a> (version actuelle)</li>
+</ul>
+<ul>
+<li><a href="./quantique-relativite/">Copitons, quantique et relativité</a> (ancienne grille, dont le spin et l’hydrogène)</li>
+<li><a href="./holographie/">Copitons holographiques</a> (variante séparée)</li>
+</ul>
+<ul>
+<li><a href="./naissance/">Naissance d’un réseau</a> (loi de naissance)</li>
+<li><a href="./cones/">Cônes de lumière spontanés</a> (piste séparée)</li>
+</ul>
+</main></div>
+</body></html>

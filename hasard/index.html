@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Copitons au hasard</title>
+<meta name="description" content="Expérience des fentes de Young en direct sur un réseau aléatoire de copitons, sans grille ni voisins fixes. On choisit les fentes, la loi de copie, la couleur et la finesse du réseau, et les franges se construisent point par point face à la courbe théorique. Page sombre rouge, avec contrôles de vitesse de la lumière, courbe de l'onde de matière et limites du modèle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24090d;--deep:#170508;--lift:#3b1218;--line:#6a2a31;--ink:#fdeee6;--soft:#dcb3a9;--plus:#ffd8bd;--cy:#58c4cf;--hot:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,46px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:17px;margin:0 0 4px}
+p{margin:0;max-width:68ch}a{color:var(--cy)}
+.in{max-width:1240px;margin:auto;padding:0 16px}
+header{padding:22px 0 16px}header p{color:var(--soft);margin-top:8px}
+#cv{display:block;width:100%;height:clamp(330px,56vh,540px);background:var(--deep)}
+#stage{margin:0 -16px}@media(min-width:1000px){#stage{margin:0}#cv{border-radius:10px}}
+#say{margin:12px 0;min-height:3em}#say b{color:var(--plus);font-variant-numeric:tabular-nums}
+#ctl{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end}
+fieldset{border:0;padding:0;margin:0}legend,label{font-weight:500;padding:0 0 6px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--lift);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--plus);color:#2a0b0e;border-color:var(--plus);font-weight:700}
+#go{background:var(--hot);border-color:var(--hot);color:#240509;font-weight:700}
+button:hover{border-color:var(--plus)}:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+input[type=range]{width:min(260px,80vw);height:44px;margin:0;accent-color:var(--hot);display:block}
+section{padding:clamp(36px,5vw,64px) 0 0}
+#found{background:var(--plus);color:#2a0b0e;margin-top:clamp(36px,5vw,64px);padding-block:clamp(36px,5vw,64px)}
+#found p{margin:8px 0 0}.two{display:grid;gap:34px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-top:24px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin-top:10px;font-variant-numeric:tabular-nums}
+.bar span{grid-column:1/-1;height:14px;background:#f0b99a;position:relative}.bar i{display:block;height:100%;background:#a3182a}
+.cols{display:grid;gap:22px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));padding:0;margin:20px 0 0;list-style:none}
+.cols li{border-top:2px solid var(--line);padding-top:12px}.bad li{border-color:var(--hot)}.cols p{color:var(--soft)}
+footer{padding:44px 0 60px;color:var(--soft)}
+</style></head><body><nav style="background:var(--bg);color:var(--ink);padding:10px 16px;font-size:16px"><a href="../" style="color:inherit;display:inline-block;padding:4px 0">← Le modèle des copitons</a></nav><div class="in">
+<header><h1>Des franges sans grille</h1><p>Ici, les copitons sont jetés au hasard dans l'espace et le temps. Chacun copie directement tous ceux de son passé entre lesquels aucun autre ne s'intercale. Choisis la loi corrigée pour voir celle que la matière exige.</p></header>
+<div id="stage"><canvas id="cv" role="img" aria-label="Vue de dessus : source à gauche, mur à deux fentes, écran à droite où se construisent les franges"></canvas></div>
+<p id="say" aria-live="off">Premiers copitons en cours de tirage…</p>
+<div id="ctl">
+<fieldset><legend>Fentes ouvertes</legend><div class="row" id="sl"><button data-v="2" aria-pressed="true">Les deux</button><button data-v="0" aria-pressed="false">Haut</button><button data-v="1" aria-pressed="false">Bas</button></div></fieldset>
+<fieldset><legend>Loi de copie</legend><div class="row" id="loi"><button data-v="0" aria-pressed="true">Simple</button><button data-v="1" aria-pressed="false">Corrigée</button></div></fieldset>
+<fieldset><legend>Finesse du réseau</legend><div class="row" id="gr"><button data-v="0.5" aria-pressed="true">Grossier</button><button data-v="0.7" aria-pressed="false">Moyen</button><button data-v="1" aria-pressed="false">Fin (lent)</button></div></fieldset>
+<div><label for="lam">Longueur d'onde : <output id="lo">20</output></label><input type="range" id="lam" min="14" max="32" step="1" value="20"></div>
+<div class="row"><button id="go">Pause</button><button id="re">Recommencer</button></div>
+</div>
+</div>
+<div id="found"><div class="in"><h2>La vitesse de la lumière ne dépend plus de rien</h2>
+<p>Loi simple, 150 000 tirages par cas. La copie arrive très peu après le rayon de lumière idéal. Ce retard, multiplié par la distance, devrait toujours valoir 0,78. Il ne s'accumule donc pas en chemin : plus la lumière va loin, plus il est petit. Avec la loi corrigée, il est nul en moyenne.</p>
+<div class="two"><div><h3>Retard × distance mesuré</h3><div id="b1"></div></div>
+<div><h3>Voile parasite entre les franges</h3><p>Part de lumière qui brouille les franges, rapportée à la frange la plus claire. Elle vient du hasard, et diminue quand le réseau est plus fin. La loi corrigée en ajoute beaucoup.</p><div id="b2"></div><h3 style="margin-top:28px">Hauteur et place des franges</h3><p>Avec la loi simple et sans aucun réglage, la hauteur mesurée vaut de 1,01 à 1,03 fois la théorie, et l'interfrange est juste à moins de 1 % près. Avec la loi corrigée, il est juste à 3 % près, avec bien moins de tirages.</p></div></div></div></div>
+<div class="in">
+<section><h2>La matière impose de corriger la loi</h2><p style="margin-top:8px">Une particule avec une masse est recopiée à chaque étape. Avec la loi simple, son onde s'amplifie toute seule. La loi corrigée compte double les copies directes et retranche celles où un seul copiton s'intercale. L'onde se rapproche alors de la théorie.</p>
+<svg id="ms" role="img" aria-label="Onde de matière selon le temps propre : loi simple, loi corrigée et théorie" style="display:block;width:100%;height:320px;margin-top:18px"></svg>
+<ul class="cols"><li><h3>Même vitesse limite que la lumière</h3><p>Écart mesuré sur c² : −0,2 ± 0,2 %. Avec un flux propre recopié en plus : −0,3 ± 0,2 %. La symétrie du réseau impose zéro en moyenne.</p></li>
+<li><h3>La charge pousse comme prévu</h3><p>Dans un champ électrique uniforme, l'aiguille tourne de 0,98 à 1,00 fois l'angle attendu, aux erreurs de mesure près.</p></li>
+<li><h3>L'écart diminue avec la finesse</h3><p>Pour une particule plus légère (0,3 au lieu de 0,5), l'onde est à 6 ± 3 % de la théorie au temps 9.</p></li></ul></section>
+<section><h2>Ce que le réseau aléatoire répare</h2><ul class="cols">
+<li><h3>Aucune direction privilégiée</h3><p>Trois directions donnent le même retard. Un observateur à 80 % de la vitesse de la lumière voit la même loi.</p></li>
+<li><h3>Aucun ralentissement selon l'énergie</h3><p>Le retard ne dépend pas de la couleur et ne grandit pas avec le trajet. Les sursauts gamma ne limitent donc plus t par cet effet.</p></li>
+<li><h3>La distance devient un compte</h3><p>Le réseau ne retient que « qui a pu copier qui ». Les positions affichées servent à tirer les copitons et à dessiner.</p></li></ul></section>
+<section><h2>Ce qui reste à montrer</h2><ul class="cols bad">
+<li><h3>Le mur est posé à la main</h3><p>Seuls les copitons des fentes recopient la source. Le mur n'est pas encore fait de copitons.</p></li>
+<li><h3>Une infinité de voisins</h3><p>Un copiton copie des copitons proches, mais aussi d'autres très lointains, le long du rayon de lumière. La copie de proche en proche est abandonnée.</p></li>
+<li><h3>Vide quantique, spin et gravité</h3><p>Le champ électrique est imposé de l'extérieur. L'agitation quantique du vide, le spin et la gravité n'ont pas été refaits sur ce réseau.</p></li></ul></section>
+<footer>Ce réseau est celui des ensembles causaux, une théorie déjà étudiée en physique. Voir le <a href="https://arxiv.org/abs/gr-qc/0605006">théorème sur l'absence de direction privilégiée</a> et la <a href="https://arxiv.org/abs/0806.3083">propagation de particules sur ces réseaux</a>.</footer>
+</div>
+<script src="hasard.js"></script><script src="young.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),B=44,cv=$('cv'),c=cv.getContext('2d'),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={hot:css('--hot'),cy:css('--cy'),plus:css('--plus'),soft:css('--soft'),line:css('--line'),ink:css('--ink')};
+let k=.5,cor=0,lam=20,slit=2,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,Y,g,A,T,n,last,W,Hh,seed=1,R;
+const inten=t=>slit===2?(t[0]+t[2])**2+(t[1]+t[3])**2:slit===0?t[0]**2+t[1]**2:t[2]**2+t[3]**2;
+function reset(){g=geo(k);g.lam=lam*k;Y=new Young(g,++seed,cor);R=new Hasard(seed+999);R.start(seed,1,2,3);A=Array.from({length:B},()=>[0,0,0,0]);T=A.map((_,i)=>Y.theory(-g.half+(i+.5)/B*2*g.half));n=0;last=null;draw()}
+function one(){const i=n%B,x=[g.D+R.next()*4,(R.next()-.5)*10*k,-g.half+(i*17%B+R.next())/B*2*g.half,R.next()*1e5],ys=[],v=Y.at(x,(y,p,s)=>{if(p[0]||p[1])ys.push([y,s])});
+ const t=A[i*17%B];t[0]+=(v[0]+v[2])**2+(v[1]+v[3])**2;t[1]+=v[0]**2+v[1]**2;t[2]+=v[2]**2+v[3]**2;t[3]++;n++;last={x,ys}}
+function draw(){const d=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;Hh=cv.clientHeight;if(cv.width!==(W*d|0)||cv.height!==(Hh*d|0)){cv.width=W*d|0;cv.height=Hh*d|0}c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,Hh);
+ const top=34,bot=Hh-14,sc=W*(W<600?.52:.58),X=x=>18+(x+4*k)/(g.D+4*k)*(sc-18),Z=z=>top+(z+g.half)/(2*g.half)*(bot-top);c.font='500 14px Karla,sans-serif';c.textBaseline='alphabetic';
+ if(last){c.lineWidth=1;for(const [y,s] of last.ys){if(slit!==2&&(s<0?0:1)!==slit)continue;c.strokeStyle=C.cy;c.globalAlpha=.5;c.beginPath();c.moveTo(X(0),Z(0));c.lineTo(X(y[0]),Z(y[2]));c.lineTo(X(last.x[0]),Z(last.x[2]));c.stroke();c.globalAlpha=1;c.fillStyle=C.plus;c.beginPath();c.arc(X(y[0]),Z(y[2]),2.5,0,7);c.fill()}
+  c.fillStyle=C.hot;c.beginPath();c.arc(X(last.x[0]),Z(last.x[2]),5,0,7);c.fill()}
+ c.fillStyle=C.line;const wx=X(g.w[0]),ww=Math.max(6,X(g.w[1])-wx),gap=(a,b)=>c.fillRect(wx,Z(a),ww,Z(b)-Z(a)),h=g.d/2,a=g.a/2;gap(-g.half,-h-a);gap(-h+a,h-a);gap(h+a,g.half);if(slit===1)gap(-h-a,-h+a);if(slit===0)gap(h-a,h+a);
+ c.fillStyle=C.hot;c.fillRect(X(g.src[0])-2,Z(g.src[4]),Math.max(8,X(g.src[1])-X(g.src[0])),Math.max(8,Z(g.src[5])-Z(g.src[4])));
+ c.fillStyle=C.soft;c.fillText('Source',12,20);c.textAlign='center';c.fillText('Mur',wx+ww/2,20);c.fillText('Écran',sc,20);c.textAlign='left';
+ const x0=sc+10,wid=W-x0-12,m=A.map(t=>t[3]?t[slit===2?0:slit+1]/t[3]:0),th=T.map(inten),mx=1.45*Math.max(...T.map(t=>slit===2?(t[0]+t[2])**2+(t[1]+t[3])**2:inten(t))),bh=(bot-top)/B;
+ c.fillStyle=C.hot;m.forEach((v,i)=>c.fillRect(x0,top+i*bh+.5,Math.min(wid,v/mx*wid),bh-1));
+ c.strokeStyle=C.plus;c.lineWidth=2.5;c.lineJoin='round';c.beginPath();th.forEach((v,i)=>c.lineTo(x0+v/mx*wid,top+(i+.5)*bh));c.stroke();c.strokeStyle=C.line;c.lineWidth=2;c.beginPath();c.moveTo(sc,top);c.lineTo(sc,bot);c.stroke();
+ c.textAlign='right';c.fillStyle=C.plus;c.fillText(W<600?'Théorie (ligne)':'Lumière reçue (barres), théorie (ligne)',W-12,20);c.textAlign='left';
+ if(n){const q=last.ys.filter(e=>slit===2||(e[1]<0?0:1)===slit).length;$('say').innerHTML=`<b>${n.toLocaleString('fr-FR')}</b> copitons de l'écran tirés. Le dernier a copié <b>${q}</b> copiton${q>1?'s':''} des fentes ayant copié la source. ${cor?'La loi corrigée brouille beaucoup plus : prends un réseau moyen ou fin et laisse tourner.':n<1500?'Les franges sortent du bruit vers 1 500 tirages.':'Le fond qui dépasse la courbe est le voile dû au hasard.'}`}}
+function loop(){if(run&&!document.hidden){const e=performance.now()+22;do one();while(performance.now()<e);draw()}requestAnimationFrame(loop)}
+const pick=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const o of $(id).children)o.setAttribute('aria-pressed',o===b);f(+b.dataset.v)});
+pick('sl',v=>{slit=v;draw()});pick('loi',v=>{cor=v;reset()});pick('gr',v=>{k=v;reset()});
+$('lam').addEventListener('input',e=>{lam=+e.target.value;$('lo').textContent=lam;reset()});
+const lab=()=>$('go').textContent=run?'Pause':'Reprendre';$('go').addEventListener('click',()=>{run=!run;lab()});$('re').addEventListener('click',reset);
+const bars=(id,a,mx,f)=>$(id).innerHTML=a.map(([l,v])=>`<div class="bar">${l}<b>${f(v)}</b><span><i style="width:${v/mx*100}%"></i></span></div>`).join('');
+bars('b1',[['Distance 25',.778],['Distance 50',.775],['Distance 100',.785],['Distance 200',.777],['100, diagonale d\'un carré',.790],['100, diagonale d\'un cube',.782],['100, observateur à 0,8 c',.777]],1,v=>v.toFixed(3).replace('.',','));
+bars('b2',[['Loi simple, réseau grossier',18.6],['Loi simple, réseau moyen',8.1],['Loi simple, réseau fin',3.7],['Loi corrigée, réseau moyen',75],['Loi corrigée, réseau fin',25]],100,v=>String(v).replace('.',',')+' %');
+const M= {'simple': [[4.25, -7.24], [4.75, -7.09], [5.25, -6.62], [5.75, -5.86], [6.25, -4.92], [6.75, -3.84], [7.25, -2.68], [7.75, -1.51], [8.25, -0.38], [8.75, 0.67], [9.24, 1.58], [9.74, 2.32], [10.24, 2.87], [10.74, 3.2], [11.23, 3.35], [11.73, 3.21], [12.21, 2.95]], 'corr': [[4.25, -7.37], [4.75, -6.05], [5.25, -4.75], [5.75, -3.47], [6.25, -2.24], [6.75, -1.13], [7.25, -0.13], [7.75, 0.65], [8.25, 1.36], [8.75, 1.76], [9.24, 2.0], [9.74, 2.12], [10.24, 1.96], [10.74, 1.8], [11.23, 1.64], [11.73, 1.19], [12.21, 0.79]]};
+const J1=x=>{let s=0,t=x/2;for(let i=0;i<40;i++){s+=t;t*=-x*x/4/((i+1)*(i+2))}return s};
+function mass(){const e=$('ms'),w=e.clientWidth,h=320,x=t=>40+(t-4)/8.6*(w-56),y=v=>h-34-(v+9)/14*(h-60),P=a=>a.map(q=>x(q[0]).toFixed(1)+','+y(q[1]).toFixed(1)).join(' '),th=[];for(let t=4.2;t<12.5;t+=.1)th.push([t,-1e3*.5*J1(.5*t)/(4*Math.PI*t)]);
+ const line=(a,c,d)=>`<polyline points="${P(a)}" fill="none" stroke="${c}" stroke-width="3" ${d||''}/>`,tx=(X,Y,s,c,a)=>`<text x="${X}" y="${Y}" fill="${c}" text-anchor="${a||'start'}" font-size="15" font-weight="700">${s}</text>`;
+ e.innerHTML=`<line x1="40" x2="${w-16}" y1="${y(0)}" y2="${y(0)}" stroke="${C.line}"/>`+[-5,0].map(v=>`<text x="4" y="${y(v)+5}" fill="${C.soft}" font-size="14">${v}</text>`).join('')+[4,6,8,10,12].map(t=>`<text x="${x(t)}" y="${h-8}" fill="${C.soft}" font-size="14" text-anchor="middle">${t}</text>`).join('')+line(M.simple,C.hot)+line(M.corr,C.cy)+line(th,C.plus,'stroke-dasharray="7 5"')
+ +tx(x(11),y(3.7),'Loi simple',C.hot,'middle')+tx(x(6.7),y(1.6),'Loi corrigée',C.cy,'middle')+tx(x(10.6),y(-1.2),'Théorie',C.plus,'middle')+`<text x="${w-16}" y="${h-46}" fill="${C.soft}" font-size="14" text-anchor="end">Temps propre depuis la source</text>`}
+const rm=new ResizeObserver(mass);rm.observe($('ms'));
+const ro=new ResizeObserver(draw);reset();if(!run)for(let i=0;i<400;i++)one();lab();ro.observe(cv);draw();loop();
+}
+</script></body></html>

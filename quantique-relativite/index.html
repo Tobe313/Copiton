@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Copitons, quantique et relativité</title>
+<meta name="description" content="Simulation 3D interactive d'un réseau de copitons réglé pour coller à la fois à la relativité générale et à la mécanique quantique. Neuf expériences à manipuler&nbsp;: lumière déviée, chute, orbite de Mercure, ondes gravitationnelles, photons jumeaux, Stern-Gerlach, Aharonov-Bohm, atome d'hydrogène, trou noir. Tableau avant, maintenant, observé. Scène sombre rouge, points clairs, bleus et violets. Gravité, Hong-Ou-Mandel, Bell, Einstein.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24090d;--deep:#170508;--lift:#3b1218;--line:#6a2a31;--ink:#fdeee6;--soft:#dcb3a9;--plus:#ffd8bd;--minus:#58c4cf;--hot:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:17px;margin:0 0 4px}
+p{margin:0;max-width:68ch}.in{max-width:1240px;margin:auto;padding:0 16px}
+header{padding:20px 0 14px}header p{color:var(--soft);margin-top:6px}
+#lab{display:grid;gap:16px}
+#stage{position:relative;height:min(56vh,560px);min-height:330px;background:var(--deep);overflow:hidden}
+#gl{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+#say{position:absolute;left:14px;top:10px;right:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px var(--deep)}
+#key{position:absolute;left:14px;bottom:8px;right:14px;font-size:14px;color:var(--soft);pointer-events:none;text-shadow:0 1px 4px var(--deep)}
+#key u{color:#b98cff;text-decoration:none;font-weight:700}#key b{color:var(--plus)}#key i{color:var(--minus);font-style:normal;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--lift);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--plus);color:#2a0b0e;border-color:var(--plus);font-weight:700}
+#go{background:var(--hot);border-color:var(--hot);color:#240509;font-weight:700}
+button:hover{border-color:var(--plus)}:focus-visible{outline:3px solid var(--minus);outline-offset:2px}
+#chart{display:block;width:100%;height:190px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 0}.nums div{display:flex;align-items:baseline;gap:8px;color:var(--soft)}
+.nums div[hidden]{display:none}.nums b{font:600 25px Spectral,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#ctl{display:grid;gap:14px 28px;align-content:start;margin-top:28px}
+label{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-weight:500}label output{font-variant-numeric:tabular-nums;color:var(--plus);font-weight:700}
+label small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.3}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--hot);touch-action:pan-y}
+label.sel{align-items:center}.sel select{grid-column:1/-1;width:100%;font-size:16px;margin-top:4px}
+@media(min-width:560px){#ctl{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){#lab{grid-template-columns:minmax(0,1fr) 390px}#ctl{grid-template-columns:repeat(4,1fr)}#side{padding-top:4px}#stage{border-radius:10px}#chart{height:210px}}
+@media(max-width:999px){#stage{margin:0 -16px}}
+section{padding:clamp(34px,5vw,60px) 0 0}
+#found{background:var(--plus);color:#2a0b0e;margin-top:clamp(34px,5vw,60px);padding-block:clamp(34px,5vw,60px)}
+#found p{margin:8px 0 22px}
+#sw{display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.bar{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;width:100%;min-height:32px;padding:0;border:0;background:none;color:inherit;text-align:left;font-variant-numeric:tabular-nums}
+.bar span{height:16px;background:#f0b99a}.bar span i{display:block;height:100%;background:#a3182a}
+.bar:hover span{outline:2px solid #2a0b0e}#found :focus-visible{outline-color:#a3182a}
+#sw p{font-size:15px;margin:6px 0 0}
+#rules{padding-bottom:60px}#rules ol{display:grid;gap:20px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));padding:0 0 0 20px;margin:20px 0 28px}
+#rules li::marker{font:600 20px Spectral,Georgia,serif;color:var(--hot)}#rules li p{color:var(--soft)}
+code{display:block;overflow-x:auto;background:var(--deep);padding:14px;border-radius:6px;font:15px/1.5 ui-monospace,monospace;margin:0 0 24px;white-space:pre}
+
+#key em{color:#58c4cf;font-style:normal;font-weight:700}
+.bars{display:grid;gap:10px;margin-top:10px}.bars div{display:grid;grid-template-columns:1fr auto;gap:2px 10px}
+.bars b{font-variant-numeric:tabular-nums}.bars s{grid-column:1/-1;height:14px;background:var(--lift);text-decoration:none;display:block}.bars s i{display:block;height:100%}
+#note{color:var(--soft);font-size:15px;margin-top:12px;min-height:3em}
+#ctl{grid-template-columns:minmax(0,1fr);margin-top:22px}@media(min-width:560px){#ctl{grid-template-columns:1fr 1fr}}
+#found table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+#found th,#found td{text-align:left;padding:11px 12px 11px 0;border-top:1px solid #a3182a55;vertical-align:top}#found th{border:0;font-size:15px}
+#found td:nth-child(3){font-weight:700;color:#a3182a}#found a{color:#7a0f1e}
+.cols{display:grid;gap:20px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));padding:0;margin:20px 0 40px;list-style:none}.cols p{color:var(--soft)}
+#rules .cols li{border-top:2px solid var(--line);padding-top:12px}#rules .bad li{border-color:var(--hot)}
+#rules a{color:var(--minus)}
+@media(max-width:700px){#found thead{display:none}#found tr{display:grid;padding:12px 0;border-top:1px solid #a3182a55}#found td{border:0;padding:2px 0 2px 8.5em;display:flow-root}#found td::before{content:attr(data-l);float:left;width:8em;margin-left:-8.5em}#found td:first-child{padding-left:0;font-weight:700}#found td:first-child::before{content:none}}
+@media(max-width:700px){#tabs{flex-wrap:nowrap;overflow-x:auto;position:relative;margin-inline:-16px;padding:2px 16px 8px}#tabs button{flex:none}}
+</style></head><body><nav style="background:var(--bg);color:var(--ink);padding:10px 16px;font-size:16px"><a href="../" style="color:inherit;display:inline-block;padding:4px 0">← Le modèle des copitons</a></nav>
+<div class="in"><header><h1>Copitons, quantique et relativité</h1><p>Un seul jeu de règles pour les deux mondes. Choisis une expérience et compare les copitons à Einstein ou au laboratoire.</p></header>
+<div class="row" id="tabs" style="margin-bottom:12px"></div>
+<div id="lab"><div>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="Scène 3D de l'espace des copitons autour d'une masse. Flèches pour tourner, plus et moins pour zoomer."></canvas><div id="say" role="status">Mise en place des copitons…</div><div id="key"></div></div>
+<div class="row" style="margin-top:12px"><button id="go">Pause</button><button id="again">Recommencer</button></div>
+</div>
+<div id="side"><h3 id="what"></h3><div class="bars" id="bars"></div><p id="note"></p>
+<div id="ctl">
+<label for="c-M">Masse<output id="o-M"></output><input type="range" id="c-M"><small>GM/c², en nombre d'espacements t</small></label>
+<label for="c-b"><span id="n-b"></span><output id="o-b"></output><input type="range" id="c-b"><small id="u-b"></small></label>
+</div>
+<div id="fx"><h3 style="margin:18px 0 8px">Ce que chaque particule de la masse change</h3>
+<div class="row"><button id="s-time" aria-pressed="true">Ralentit la copie</button><button id="s-space" aria-pressed="true">Resserre t</button></div></div>
+</div></div></div>
+<div id="found"><div class="in"><h2>Seize tests, avant et après les nouvelles règles</h2><p>« Calcul »&nbsp;: la règle appliquée aux vraies masses et distances, sans simuler le réseau. « Posé »&nbsp;: la règle a été écrite pour donner ce résultat.</p>
+<table><thead><tr><th>Test</th><th>Avant</th><th>Maintenant</th><th>Observé</th><th>Obtenu par</th></tr></thead><tbody id="tb"></tbody></table>
+<p style="margin-top:20px">Le laboratoire obtient 0,17 et 2,42 au lieu des valeurs idéales 0 et 2,83, car ses appareils perdent ou distinguent une partie des particules. La simulation ne contient pas ces défauts. Les essais quantiques sont faits en moyenne, sans le hasard des copies, et sur une ligne ou une tranche au lieu d'un volume, sauf la boîte de l'électron, les charges et l'atome.</p></div></div>
+<section id="rules"><div class="in">
+<h2>Les règles communes</h2>
+<ul class="cols"><li><h3>Copie, signe et mémoire</h3><p>Rien ne change&nbsp;: 18 voisins, nombres entiers de particules, annulation des signes opposés.</p></li>
+<li><h3>Une aiguille</h3><p>Chaque particule porte une phase qui tourne, au lieu d'un simple + ou −. Chaque copiton tient donc deux soldes.</p></li>
+<li><h3>Un rappel, qui est la masse</h3><p>Il fait vibrer la matière sur place. Le même nombre fixe son horloge, sa chute, ses niveaux d'énergie et sa vitesse.</p></li>
+<li><h3>Un flux de masse avec direction</h3><p>Une masse émet dix sortes de particules, selon qu'elle est immobile, en mouvement ou tendue dans une direction. Chacune se copie avec la même loi.</p></li>
+<li><h3>Une rencontre avec horizon</h3><p>Avec x = GM/2rc², t est multiplié par 1/(1+x)² et le tempo par (1−x)/(1+x). À x = 1, la copie s'arrête.</p></li>
+<li><h3>Un solde par paire</h3><p>Deux particules émises ensemble partagent un solde pour chaque paire de lieux. Chaque particule du couple se copie normalement de son côté.</p></li>
+<li><h3>Un seul clic</h3><p>Un paquet donne un seul impact, tiré selon le carré du solde. À cet instant, son flux s'éteint partout.</p></li>
+<li><h3>Un lien qui tourne&nbsp;: le magnétisme</h3><p>Quand un copiton copie une particule chargée, son aiguille tourne d'un angle propre au lien. Le champ magnétique est la rotation totale sur une petite boucle.</p></li>
+<li><h3>Deux aiguilles&nbsp;: le spin</h3><p>Une particule de matière porte une aiguille « haut » et une « bas ». Un champ augmente le rappel de l'une et baisse celui de l'autre.</p></li>
+<li><h3>Une charge émet, comme une masse</h3><p>Son flux est + ou − selon la charge et se copie avec la même loi. Là où il passe, l'aiguille d'une autre charge avance ou retarde à chaque tic.</p></li></ul>
+<h2>Ce que j'ai mesuré sur le réseau</h2>
+<ul class="cols"><li><h3>L'onde gravitationnelle a la bonne forme</h3><p>Au-dessus de l'orbite, ses deux polarisations atteignent 99,6&nbsp;% et 99,9&nbsp;% de la valeur d'Einstein. Sur le côté, elle est de 2 à 11&nbsp;% trop faible.</p></li>
+<li><h3>La rotation entraîne l'espace</h3><p>Autour d'une boule qui tourne, le flux de mouvement baisse en 1/distance², à 2&nbsp;% près le long de l'équateur, entre 10 et 20 espacements, comme prévu par Einstein.</p></li>
+<li><h3>L'électron ralentit comme il faut</h3><p>Avec le rappel, longueur d'onde × vitesse reste constant à 8&nbsp;% près quand la longueur d'onde va de 14 à 40.</p></li>
+<li><h3>L'effet photoélectrique a un seuil</h3><p>À 0,4 fois la fréquence minimale, la lumière arrache environ 7 000 fois moins d'électrons qu'à 1,6 fois. Avec une lumière deux fois plus ample, l'écart est encore de 2 000 fois.</p></li>
+<li><h3>Quantique et gravité ensemble</h3><p>Une onde de matière qui passe plus près d'une masse prend du retard. Le réseau donne l'effet mesuré sur les neutrons en 1975, avec 4 à 14&nbsp;% d'excès.</p></li>
+<li><h3>Bell sans message caché</h3><p>S atteint 2,83, mais chaque côté seul ne voit que du hasard. On ne peut donc pas envoyer de signal plus vite que la lumière.</p></li>
+<li><h3>L'aimant sépare le spin en deux</h3><p>Un paquet sort en deux taches, à +49 et −49 espacements. Leurs parts suivent la théorie à 1&nbsp;% près. Chaque tache est déviée de 13&nbsp;% de moins que mon estimation simple.</p></li>
+<li><h3>Le champ agit sans être touché</h3><p>Bobine fermée, onde nulle à l'intérieur&nbsp;: les franges se décalent pourtant de l'angle prévu, à 0,3° près.</p></li>
+<li><h3>Une charge tourne dans un aimant</h3><p>Sa trajectoire se courbe de la valeur prévue, à 4&nbsp;% près, et deux fois plus si le champ double.</p></li>
+<li><h3>Le spin revient après deux tours</h3><p>Après 360°, l'interférence est inversée. Elle ne retrouve son état de départ qu'à 720°, comme pour les neutrons.</p></li>
+<li><h3>Les charges s'attirent ou se repoussent</h3><p>Un électron lâché près d'une charge opposée tombe vers elle, et s'éloigne d'une charge de même signe. La force suit la loi de Coulomb à 13&nbsp;% près au pire.</p></li>
+<li><h3>Une bobine produit son champ</h3><p>Des charges qui tournent en cercle émettent un flux avec direction. Le champ obtenu dans l'axe est celui des vraies bobines à 1&nbsp;% près jusqu'à 15 espacements, à 6&nbsp;% près à 20.</p></li>
+<li><h3>L'atome d'hydrogène tient</h3><p>Les niveaux mesurés sont dans les rapports 1, 0,24 et 0,10. Ses états ont les formes connues&nbsp;: boule, boule et coquille, deux lobes.</p></li></ul>
+<h2>Ce que ça coûte</h2>
+<ul class="cols bad"><li><h3>Tout n'est plus de voisin à voisin</h3><p>Le solde par paire et le clic unique relient des lieux éloignés d'un coup. C'est inévitable&nbsp;: une règle purement locale ne dépasse pas S = 2 si les réglages sont choisis librement, et le laboratoire mesure 2,42.</p></li>
+<li><h3>Le modèle rejoint les théories connues</h3><p>Ces règles sont, en substance, la mécanique quantique et les équations d'Einstein écrites sur un réseau. L'accord vient de là. Ce n'est pas une preuve que l'espace est fait de copitons.</p></li>
+<li><h3>t doit être minuscule</h3><p>Le grain fait dévier et voyager les ondes courtes un peu autrement. Les rayons gamma du <a href="https://arxiv.org/abs/2402.06009">sursaut GRB 221009A</a> imposent t inférieur à 1,4 × 10⁻²⁷ mètre avec cette loi de copie.</p></li>
+<li><h3>Le vrai problème reste ouvert</h3><p>Si une masse est à deux endroits à la fois, d'où émet-elle son flux&nbsp;? Ces règles ne le disent pas. Aucune théorie vérifiée ne le dit non plus.</p></li>
+<li><h3>Pas encore testé</h3><p>La fusion de deux trous noirs demande que le flux réagisse sur lui-même. Dans l'atome, le proton reste immobile et l'électron n'a pas son spin. Les forces nucléaires manquent.</p></li>
+<li><h3>Un atome trop serré</h3><p>Pour tenir dans le bloc, la force électrique est réglée 23 fois plus forte que la vraie. Le grain et cette force faussent les niveaux de 5 à 12&nbsp;%, et séparent 2s de 2p de 6&nbsp;%. L'écart se réduit quand l'atome grandit.</p></li>
+<li><h3>La charge n'est pas prédite</h3><p>La vraie force électrique correspond au nombre 1/137. Ici je la règle à la main&nbsp;: les copitons n'expliquent pas cette valeur.</p></li>
+<li><h3>La force de l'aimant sur le spin est posée</h3><p>Le modèle ne prédit pas sa valeur. Pour l'électron, on mesure un facteur 2,0023&nbsp;: le petit écart à 2 reste hors de portée de ces règles.</p></li></ul>
+</div></section>
+<script src="../lib/three.min.js"></script>
+<script src="grav.js"></script>
+<script src="app.js"></script>
+</body></html>

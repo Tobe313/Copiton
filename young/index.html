@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Copitons et fentes de Young</title>
+<meta name="description" content="Simulation 3D interactive des fentes de Young : des copitons espacés de t copient les particules de leurs voisins et des franges apparaissent ; un détecteur, second flux, les efface. On règle t, portée, mémoire, signe, fentes et détecteur. Scène sombre rouge avec points clairs et bleus, courbe mesurée et balayage des réglages. Double fente, automate cellulaire, onde.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Karla:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#24090d;--deep:#170508;--lift:#3b1218;--line:#6a2a31;--ink:#fdeee6;--soft:#dcb3a9;--plus:#ffd8bd;--minus:#58c4cf;--hot:#ff5a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:clamp(25px,3vw,34px)}h3{font-size:17px;margin:0 0 4px}
+p{margin:0;max-width:68ch}.in{max-width:1240px;margin:auto;padding:0 16px}
+header{padding:20px 0 14px}header p{color:var(--soft);margin-top:6px}
+#lab{display:grid;gap:16px}
+#stage{position:relative;height:min(56vh,560px);min-height:330px;background:var(--deep);overflow:hidden}
+#gl{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}#gl:active{cursor:grabbing}
+#say{position:absolute;left:14px;top:10px;right:14px;font-weight:700;pointer-events:none;text-shadow:0 1px 6px var(--deep)}
+#key{position:absolute;left:14px;bottom:8px;right:14px;font-size:14px;color:var(--soft);pointer-events:none;text-shadow:0 1px 4px var(--deep)}
+#key u{color:#b98cff;text-decoration:none;font-weight:700}#key b{color:var(--plus)}#key i{color:var(--minus);font-style:normal;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select{font:inherit;color:var(--ink);background:var(--lift);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--plus);color:#2a0b0e;border-color:var(--plus);font-weight:700}
+#go{background:var(--hot);border-color:var(--hot);color:#240509;font-weight:700}
+button:hover{border-color:var(--plus)}:focus-visible{outline:3px solid var(--minus);outline-offset:2px}
+#chart{display:block;width:100%;height:190px}
+.nums{display:flex;flex-wrap:wrap;gap:6px 28px;margin:4px 0 0}.nums div{display:flex;align-items:baseline;gap:8px;color:var(--soft)}
+.nums div[hidden]{display:none}.nums b{font:600 25px Spectral,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+#ctl{display:grid;gap:14px 28px;align-content:start;margin-top:28px}
+label{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-weight:500}label output{font-variant-numeric:tabular-nums;color:var(--plus);font-weight:700}
+label small{grid-column:1/-1;color:var(--soft);font-size:14px;line-height:1.3}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--hot);touch-action:pan-y}
+label.sel{align-items:center}.sel select{grid-column:1/-1;width:100%;font-size:16px;margin-top:4px}
+@media(min-width:560px){#ctl{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){#lab{grid-template-columns:minmax(0,1fr) 390px}#ctl{grid-template-columns:repeat(4,1fr)}#side{padding-top:4px}#stage{border-radius:10px}#chart{height:210px}}
+@media(max-width:999px){#stage{margin:0 -16px}}
+section{padding:clamp(34px,5vw,60px) 0 0}
+#found{background:var(--plus);color:#2a0b0e;margin-top:clamp(34px,5vw,60px);padding-block:clamp(34px,5vw,60px)}
+#found p{margin:8px 0 22px}
+#sw{display:grid;gap:26px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.bar{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;width:100%;min-height:32px;padding:0;border:0;background:none;color:inherit;text-align:left;font-variant-numeric:tabular-nums}
+.bar span{height:16px;background:#f0b99a}.bar span i{display:block;height:100%;background:#a3182a}
+.bar:hover span{outline:2px solid #2a0b0e}#found :focus-visible{outline-color:#a3182a}
+#sw p{font-size:15px;margin:6px 0 0}
+#rules{padding-bottom:60px}#rules ol{display:grid;gap:20px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));padding:0 0 0 20px;margin:20px 0 28px}
+#rules li::marker{font:600 20px Spectral,Georgia,serif;color:var(--hot)}#rules li p{color:var(--soft)}
+code{display:block;overflow-x:auto;background:var(--deep);padding:14px;border-radius:6px;font:15px/1.5 ui-monospace,monospace;margin:0 0 24px;white-space:pre}
+</style></head><body><nav style="background:var(--bg);color:var(--ink);padding:10px 16px;font-size:16px"><a href="../" style="color:inherit;display:inline-block;padding:4px 0">← Le modèle des copitons</a></nav>
+<div class="in"><header><h1>Copitons et fentes de Young</h1><p>Chaque point est un copiton. Il ne connaît que ses voisins et copie leurs particules. Le point rouge émet le premier flux devant le mur à deux fentes. Derrière la fente de gauche, un détecteur émet un second flux, violet.</p></header>
+<div id="lab"><div>
+<div id="stage"><canvas id="gl" tabindex="0" aria-label="Scène 3D : copitons, mur à deux fentes et écran. Flèches pour tourner, plus et moins pour zoomer."></canvas><div id="say" role="status">Mise en place des copitons…</div><div id="key"><b>● particules +</b> &nbsp; <i>● particules −</i> &nbsp; <u>● flux détecteur</u> &nbsp; Glisser pour tourner, pincer pour zoomer</div></div>
+<div class="row" style="margin-top:12px"><button id="go">Pause</button><button id="again">Recommencer</button><button id="slow" aria-pressed="false">Ralenti</button><button id="showB" aria-pressed="true">Flux détecteur visible</button>
+<select id="view" aria-label="Copitons affichés"><option value="half">Bloc coupé à mi-hauteur</option><option value="plane">Une seule couche</option><option value="full">Bloc entier</option></select></div>
+</div>
+<div id="side"><canvas id="chart" role="img" aria-label="Intensité mesurée le long de l'écran"></canvas>
+<div class="nums"><div><span id="lV">Contraste</span> <b id="nV">…</b></div><div>Interfrange mesuré <b id="nG">…</b></div><div>Prédit par Young <b id="nT">…</b></div><div id="bR">Rencontres : gauche <b id="nL">…</b> droite <b id="nR">…</b></div><div>Copitons <b id="nN">…</b></div></div>
+<h3 style="margin:22px 0 8px">Essais tout prêts</h3><div class="row" id="pre"></div></div>
+</div><div id="ctl"></div></div>
+<div id="found"><div class="in"><h2>Ce qui fait naître les franges, et ce qui les efface</h2><p>Contraste mesuré à l'écran pendant que je faisais varier un réglage à la fois. À 1, les creux entre franges sont totalement noirs ; sous 0,3 environ, ce n'est que du bruit. Touche une barre pour charger le réglage.</p><div id="sw"></div></div></div>
+<section id="rules"><div class="in"><h2>Une seule loi, la même partout</h2>
+<ol><li><h3>Copie</h3><p>Une particule émise par un voisin est copiée avec une probabilité en 1/distance². Chaque copiton écoute 18 voisins : 6 à la distance t, 12 en diagonale à t√2, donc deux fois moins copiés.</p></li>
+<li><h3>Portée</h3><p>Tant que t reste sous la portée, la copie est fidèle. Au-delà, elle s'éteint. Le mur est une zone où t est infini, et les bords sont des zones où l'espace se dilate.</p></li>
+<li><h3>Signe (règle ajoutée)</h3><p>Une particule est + ou −, et deux signes opposés s'annulent. C'est cette annulation qui creuse les franges noires. Avec une source toujours +, aucune frange régulière n'apparaît.</p></li>
+<li><h3>Mémoire (règle ajoutée)</h3><p>Un copiton retranche ce qu'il avait lui-même émis juste avant. Sans mémoire, les copies diffusent comme une tache d'encre et n'atteignent presque pas l'écran.</p></li>
+<li><h3>Émission spontanée</h3><p>Tout copiton peut émettre. La source émet en rythme, en alternant + et −, tout en obéissant à la copie comme les autres.</p></li>
+<li><h3>Rencontre (règle ajoutée)</h3><p>Quand deux flux occupent le même copiton, chacun change l'espacement t que l'autre ressent : un solde + le resserre, un solde − le dilate. L'effet est réciproque et borné, et vaut partout. Sans second flux, il ne se passe rien.</p></li>
+<li><h3>Impact</h3><p>Un copiton de l'écran clique avec une probabilité proportionnelle au carré de son solde de particules. Cette règle est posée, comme en mécanique quantique ; elle ne se déduit pas des autres.</p></li></ol>
+<h2 id="why" style="font-size:26px;margin-bottom:10px">Pourquoi le détecteur efface les franges</h2>
+<p style="margin-bottom:14px">Le détecteur émet spontanément avec une force et un signe tirés au hasard. Derrière sa fente, il avance ou retarde donc le premier flux, un coup dans un sens, un coup dans l'autre. Sur quelques cycles, l'écran montre encore des taches claires et sombres, mais elles changent de place sans arrêt et leur moyenne est lisse. Rien dans le programme n'efface les franges : règle l'effet de la rencontre sur 0 et elles reviennent.</p>
+<p style="margin-bottom:14px">Avec le détecteur, l'écran reçoit la somme des deux fentes prises une à une, à 11 % près (écart mesuré sur 1 900 tics). Le relevé des rencontres dit où passe le flux : 92 % à gauche si seule la fente gauche est ouverte, 1 % si seule la droite l'est.</p>
+<p style="margin-bottom:28px">Deux limites. Le détecteur donne de l'énergie au flux de gauche, environ 7 fois plus intense à l'écran que celui de droite : la bosse penche donc à gauche. Et il mesure la part du flux dans chaque fente, pas le chemin de chaque impact pris séparément.</p>
+<code>solde suivant = fidélité(t) × [ (1+m)/12 × (6 voisins proches) + (1+m)/24 × (12 diagonales) − m × mon solde précédent ]
+rencontre : t² devient t² × (1 − effet × solde de l'autre flux / √(solde² + 100 000²))
+arrondi au hasard à un nombre entier de particules</code>
+<p>Les franges ne sont dessinées par aucune formule. La formule de Young ne sert qu'à placer les repères pointillés sous la courbe, pour comparer. À m = 1, la loi équivaut en moyenne à une équation d'onde : c'est pourquoi l'expérience se reproduit. C'est un modèle d'onde sur réseau, pas une preuve que l'espace réel soit fait ainsi. Dans la scène, la brillance est rééquilibrée de la source vers l'écran pour que l'aval reste visible.</p>
+</div></section>
+<script src="../lib/three.min.js"></script>
+<script src="sim.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), S = COPITON_SCENE, fr = (v, n = 1) => v.toLocaleString('fr-FR', { maximumFractionDigits: n, minimumFractionDigits: n });
+const BASE = { t: 1, reach: 2.2, shape: 'uniform', vary: 0, memory: 1, signed: true, period: 7, burst: 1e5, spont: 0, d: 24, a: 3, slits: 'both', det: 'none', force: 1e6, meet: .2 };
+const WATCH = { det: 'left' };
+// Mesuré hors ligne avec le même détecteur : écran avec la fente gauche seule + écran avec la fente droite seule.
+const SUM = [0.626,0.727,0.809,0.867,0.896,0.9,0.894,0.889,0.889,0.898,0.907,0.904,0.889,0.867,0.846,0.839,0.851,0.871,0.892,0.907,0.91,0.902,0.888,0.873,0.863,0.859,0.856,0.855,0.853,0.849,0.848,0.856,0.869,0.881,0.899,0.917,0.933,0.946,0.954,0.958,0.966,0.978,0.989,0.995,0.999,1.0,0.995,0.983,0.969,0.954,0.941,0.931,0.923,0.91,0.891,0.871,0.851,0.83,0.81,0.794,0.785,0.777,0.77,0.763,0.762,0.765,0.77,0.774,0.777,0.775,0.769,0.76,0.747,0.729,0.707,0.684,0.665,0.653,0.643,0.633,0.626,0.626,0.631,0.632,0.626,0.621,0.621,0.622,0.613,0.599,0.585,0.567,0.542,0.517,0.496,0.478,0.463,0.457,0.463,0.476,0.49,0.508,0.529,0.542,0.544,0.547,0.545,0.523,0.489,0.449,0.398,0.347,0.309,0.283,0.262,0.247,0.237];
+let p = { ...BASE, ...WATCH }, id = 0, geom = null, running = true, slow = false, last = null;
+const int = v => Math.round(v).toLocaleString('fr-FR');
+// Réglages : [clé, nom, aide, min, max, pas, lecture, valeur → curseur, curseur → valeur]
+const same = v => v, CTL = [
+ ['t', 'Espacement t', 'Distance entre copitons voisins', .9, 2.6, .1, v => fr(v)],
+ ['shape', 'Forme de t(position)', { uniform: 'Uniforme', path: "Se dilate vers l'écran", side: "Se dilate d'un côté", center: 'Resserré au centre' }],
+ ['vary', 'Ampleur de la variation de t', 'Sans effet si t est uniforme', 0, 1, .1, v => '+' + Math.round(v * 100) + ' %'],
+ ['reach', 'Portée de copie', 'Au-delà, la copie s\u2019éteint', 1, 3, .1, v => fr(v)],
+ ['memory', 'Mémoire m', '0 : copie pure ; 1 : mémoire parfaite', 0, 1, .01, v => fr(v, 2)],
+ ['signed', 'Signe des particules', { true: 'Alterné, + et −', false: 'Toujours +' }],
+ ['period', 'Rythme de la source', 'Tics entre deux émissions de même signe', 5, 14, 1, v => v + ' tics'],
+ ['burst', 'Particules par émission', 'Peu de particules : le hasard domine', 2, 6, .25, int, v => Math.log10(v), v => Math.round(10 ** v)],
+ ['spont', 'Émission spontanée ailleurs', 'Part des copitons qui émettent à chaque tic', 0, .2, .01, v => Math.round(v * 100) + ' %'],
+ ['d', 'Écart entre les fentes', 'De centre à centre', 10, 40, 2, v => fr(v, 0)],
+ ['a', 'Largeur des fentes', '', 1, 9, 2, v => fr(v, 0)],
+ ['slits', 'Fentes ouvertes', { both: 'Les deux', left: 'Celle de gauche', right: 'Celle de droite' }],
+ ['det', 'Détecteur derrière', { none: 'Aucune fente', left: 'La fente de gauche', right: 'La fente de droite', both: 'Les deux fentes' }],
+ ['force', 'Particules du flux détecteur', 'Émises par chaque copiton détecteur', 4, 6, .1, int, v => Math.log10(v), v => Math.round(10 ** v)],
+ ['meet', 'Effet de la rencontre', 'À 0, les deux flux se croisent sans se voir', 0, .2, .02, v => fr(v, 2)]];
+$('ctl').innerHTML = CTL.map(([k, n, h, a, b, s]) => typeof h === 'object'
+ ? `<label class="sel" for="c-${k}">${n}<select id="c-${k}">${Object.entries(h).map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></label>`
+ : `<label for="c-${k}">${n}<output id="o-${k}"></output><input type="range" id="c-${k}" min="${a}" max="${b}" step="${s}">${h ? `<small>${h}</small>` : ''}</label>`).join('');
+const PRE = [['Avec détecteur', WATCH], ['Sans détecteur', {}], ['Détecteur faible', { det: 'left', force: 199526 }], ['Deux détecteurs', { det: 'both' }], ['Flux qui s\'ignorent', { det: 'left', meet: 0 }], ['Copie pure', { memory: 0, signed: false }], ['Sans signe', { signed: false }], ['Une seule fente', { slits: 'left' }], ['t trop grand', { t: 2.4 }], ['Peu de particules', { burst: 1000 }], ['t varie sur un côté', { shape: 'side', vary: .5 }]];
+$('pre').innerHTML = PRE.map(([n], i) => `<button data-i="${i}">${n}</button>`).join('');
+const eq = o => Object.keys(BASE).every(k => p[k] === ({ ...BASE, ...o })[k]);
+function paint() {
+  for (const [k, , h, , , , read, to = same] of CTL) { $('c-' + k).value = typeof h === 'object' ? String(p[k]) : to(p[k]); if (read) $('o-' + k).textContent = read(p[k]); }
+  document.querySelectorAll('#pre button').forEach(b => b.setAttribute('aria-pressed', eq(PRE[b.dataset.i][1])));
+}
+
+// Balayages mesurés hors ligne avec ce même moteur (700 tics, un réglage à la fois, 10^6 particules).
+const SW = [
+ ['t', 'Espacement t', 't = ', [[1, .93], [1.4, .90], [1.8, .93], [2, .93], [2.4, 0]], "Portée de copie : 2,2. Sous ce seuil les franges tiennent et s'écartent quand t grandit (11,6 à t = 1 ; 25,6 à t = 2). Au-dessus, plus rien ne traverse."],
+ ['memory', 'Mémoire m', 'm = ', [[1, .93], [.98, .89], [.95, .87], [.9, .13], [.8, 0], [0, 0]], "La bascule se fait entre 0,95 et 0,9. En dessous, le signal s'use avant l'écran."],
+ ['burst', 'Particules par émission', '', [[1e6, .93], [1e5, .93], [1e4, .68], [3000, .21], [1000, .11]], "Il faut environ 10 000 particules par émission pour que l'interférence domine le hasard des copies."],
+ ['force', 'Particules du détecteur', '', [[1e4, .9], [1e5, .70], [3e5, .32], [6e5, .13], [1e6, .03]], "Ici, visibilité des franges avec le détecteur à gauche. Plus son flux est fort, plus les franges s'effacent, sans seuil brutal.", WATCH]];
+$('sw').innerHTML = SW.map(([k, n, pre, rows, note]) => `<div><h3>${n}</h3>${rows.map(([v, V]) => `<button class="bar" data-k="${k}" data-v="${v}">${pre}${v.toLocaleString('fr-FR')}<span><i style="width:${V * 100}%"></i></span>${fr(V, 2)}</button>`).join('')}<p>${note}</p></div>`).join('');
+
+// ---------- Scène 3D ----------
+let R3 = null;
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, 1, 900), look = new THREE.Vector3(6, -6, 0);
+let yaw = -2.45, pitch = .62, zoom = 1, need = true;
+try { R3 = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true }); R3.setPixelRatio(Math.min(2, devicePixelRatio)); R3.setClearColor('#170508'); } catch (e) { $('say').textContent = "La 3D (WebGL) n'est pas disponible ici ; la courbe mesurée reste active."; }
+const X = x => x - S.LX / 2;
+const mat = new THREE.ShaderMaterial({ uniforms: { h: { value: 600 }, size: { value: 1 }, showB: { value: 1 } },
+ vertexShader: `attribute float amp;attribute float top;attribute float flux;uniform float h,size,showB;varying vec3 c;void main(){float a=min(1.,abs(amp)*1.15);
+ vec4 v=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*v;
+ float w=showB*smoothstep(.25,.95,flux);float s=max(mix(.16,1.05,a),.75*w);if(top<.5&&a<.22&&w<.9)s=0.;
+ gl_PointSize=s==0.?0.:max(1.,size*s*h/-v.z);if(s==0.)gl_Position=vec4(9.,9.,9.,1.);
+ vec3 hue=amp>0.?vec3(1.,.85,.74):vec3(.27,.75,.80);c=mix(vec3(.42,.15,.18),hue,smoothstep(.02,.55,a));c=mix(c,vec3(.72,.48,1.),w*.8)*(top<.5?.62:1.);}`,
+ fragmentShader: `varying vec3 c;void main(){if(length(gl_PointCoord-.5)>.5)discard;gl_FragColor=vec4(c,1.);}` });
+let cloud = null, deco = new THREE.Group(); scene.add(deco);
+const plate = document.createElement('canvas'); plate.width = 1160; plate.height = 200;
+const pg = plate.getContext('2d'), tex = new THREE.CanvasTexture(plate); tex.minFilter = THREE.LinearFilter;
+const wipe = () => { pg.fillStyle = '#4a141b'; pg.fillRect(0, 0, 1160, 200); tex.needsUpdate = true; };
+function build() {
+  if (cloud) { scene.remove(cloud); cloud.geometry.dispose(); }
+  const { xs, ys, zs } = geom, n = xs.length * ys.length * zs.length, pos = new Float32Array(n * 3), top = new Uint8Array(n); let o = 0;
+  for (const x of xs) ys.forEach((y, j) => { for (const z of zs) { top[o / 3] = j === ys.length - 1 ? 1 : 0; pos[o++] = X(x); pos[o++] = y; pos[o++] = z; } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('top', new THREE.BufferAttribute(top, 1));
+  g.setAttribute('amp', new THREE.BufferAttribute(new Int8Array(n), 1, true).setUsage(THREE.DynamicDrawUsage));
+  g.setAttribute('flux', new THREE.BufferAttribute(new Int8Array(n), 1, true).setUsage(THREE.DynamicDrawUsage));
+  cloud = new THREE.Points(g, mat); cloud.frustumCulled = false; mat.uniforms.size.value = p.t; scene.add(cloud);
+}
+function furnish() {
+  deco.children.slice().forEach(c => { deco.remove(c); c.geometry.dispose(); });
+  const add = (w, h, l, x, y, z, m) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), m); b.position.set(x, y, z); deco.add(b); };
+  const hy = S.LY / 2, top = $('view').value === 'full' ? hy : 2.5, h = top + hy, H = S.LZ / 2, y = (top - hy) / 2;
+  const holes = [[-p.d / 2, 'right'], [p.d / 2, 'left']].filter(q => p.slits !== q[1]).map(q => [q[0] - p.a / 2, q[0] + p.a / 2]);
+  let z = -H; for (const [a, b] of [...holes, [H, H]]) { if (a > z) add(1.6, h, a - z, X(S.wall), y, (a + z) / 2, wallM); z = b; }
+  const s = new THREE.Mesh(new THREE.SphereGeometry(1.7, 20, 14), srcM); s.position.set(X(S.source), .5, 0); deco.add(s);
+  for (const q of p.det === 'both' ? [-1, 1] : p.det === 'left' ? [-1] : p.det === 'right' ? [1] : []) add(1.4, top + 5 + hy, 1.4, X(S.wall + COPITON_MEET.dx), (top + 5 - hy) / 2, q * p.d / 2, detM);
+  const e = new THREE.Mesh(new THREE.PlaneGeometry(S.LZ, S.LY * 1.6), scrM); e.rotation.y = -Math.PI / 2; e.position.set(X(S.LX) + 1, S.LY * .3, 0); deco.add(e);
+  need = true;
+}
+const detM = new THREE.MeshBasicMaterial({ color: '#d9bcff' }), wallM = new THREE.MeshBasicMaterial({ color: '#a3182a' }), srcM = new THREE.MeshBasicMaterial({ color: '#ff5a4d' }), scrM = new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide });
+function size() { if (!R3) return; const b = $('stage').getBoundingClientRect(); R3.setSize(b.width, b.height, false); cam.aspect = b.width / b.height; cam.updateProjectionMatrix(); mat.uniforms.h.value = b.height * R3.getPixelRatio() / (2 * Math.tan(cam.fov * Math.PI / 360)); need = true; }
+const ro = new ResizeObserver(() => { size(); curve(); }); ro.observe($('stage'));
+function draw() {
+  requestAnimationFrame(draw);
+  if (!R3 || !need) return; need = false;
+  const D = 172 * zoom * Math.max(1, 1.45 / cam.aspect);
+  cam.position.set(look.x + D * Math.cos(pitch) * Math.cos(yaw), look.y + D * Math.sin(pitch), look.z + D * Math.cos(pitch) * Math.sin(yaw)); cam.lookAt(look); R3.render(scene, cam);
+}
+// Un doigt : tourner (le défilement vertical reste à la page). Deux doigts : zoom et inclinaison.
+const pt = new Map(), gl = $('gl'), tilt = v => { pitch = Math.max(.08, Math.min(1.5, v)); need = true; }, zoomBy = f => { zoom = Math.max(.35, Math.min(1.8, zoom * f)); need = true; };
+gl.addEventListener('pointerdown', e => { pt.set(e.pointerId, e); gl.setPointerCapture(e.pointerId); });
+gl.addEventListener('pointermove', e => { const a = pt.get(e.pointerId); if (!a) return; const dx = e.clientX - a.clientX, dy = e.clientY - a.clientY;
+  if (pt.size === 1) { yaw += dx * .007; if (e.pointerType === 'mouse') tilt(pitch + dy * .006); }
+  else { const b = [...pt.values()].find(q => q.pointerId !== e.pointerId), l = q => Math.hypot(q.clientX - b.clientX, q.clientY - b.clientY); zoomBy(l(a) / Math.max(20, l(e))); tilt(pitch + dy * .003); }
+  pt.set(e.pointerId, e); need = true; });
+for (const n of ['pointerup', 'pointercancel']) gl.addEventListener(n, e => pt.delete(e.pointerId));
+gl.addEventListener('wheel', e => { if (!e.ctrlKey && document.activeElement !== gl) return; e.preventDefault(); zoomBy(Math.exp(e.deltaY * .001)); }, { passive: false });
+gl.addEventListener('keydown', e => { const f = { ArrowLeft: () => yaw -= .1, ArrowRight: () => yaw += .1, ArrowUp: () => tilt(pitch + .08), ArrowDown: () => tilt(pitch - .08), '+': () => zoomBy(.9), '-': () => zoomBy(1.1) }[e.key]; if (f) { f(); need = true; e.preventDefault(); } });
+
+// ---------- Courbe mesurée ----------
+function curve() {
+  const c = $('chart'), w = c.clientWidth, h = c.clientHeight, k = Math.min(2, devicePixelRatio), g = c.getContext('2d'); c.width = w * k; c.height = h * k; g.scale(k, k);
+  const H = S.LZ / 2, x = z => 8 + (z + H) / (2 * H) * (w - 16), b = h - 30, tp = 30;
+  g.font = '14px Karla, sans-serif'; g.fillStyle = '#dcb3a9'; g.fillText("Intensité à l'écran", 8, 18);
+  g.strokeStyle = '#6a2a31'; g.beginPath(); g.moveTo(8, b); g.lineTo(w - 8, b); g.stroke();
+  if (p.slits === 'both' && p.shape !== 'side') { const Y = youngPrediction(p); g.setLineDash([3, 4]); g.strokeStyle = '#58c4cf'; g.beginPath();
+    for (let n = 0; n < 9; n++) { const z = Y.at(n); if (z > H) break; for (const s of n ? [-z, z] : [0]) { g.moveTo(x(s), tp); g.lineTo(x(s), b); } } g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#58c4cf'; g.fillText('Pointillés : maxima prédits par Young', 8, h - 8); }
+  if (!last || !last.count) { g.fillStyle = '#dcb3a9'; g.textAlign = 'center'; g.fillText("Mesure dès que l'onde a rempli la scène", w / 2, (tp + b) / 2); return; }
+  if (eq(WATCH) && geom.zs.length === SUM.length) { const m = q => q.reduce((a, b) => a + b, 0), top = Math.max(...last.I) || 1, k = m(Array.from(last.I)) / top / m(SUM);
+    g.setLineDash([7, 5]); g.strokeStyle = '#b98cff'; g.lineWidth = 2; g.beginPath(); geom.zs.forEach((z, i) => g.lineTo(x(z), Math.max(tp - 8, b - SUM[i] * k * (b - tp)))); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#c9a6ff'; g.textAlign = 'right'; g.fillText('Violet : gauche seule + droite seule', w - 8, 18); g.textAlign = 'left'; }
+  const I = last.I, M = Math.max(...I) || 1; g.beginPath(); geom.zs.forEach((z, i) => g.lineTo(x(z), b - I[i] / M * (b - tp))); g.strokeStyle = '#ffd8bd'; g.lineWidth = 2.5; g.lineJoin = 'round'; g.stroke();
+  g.lineTo(x(geom.zs[geom.zs.length - 1]), b); g.lineTo(x(geom.zs[0]), b); g.globalAlpha = .18; g.fillStyle = '#ffd8bd'; g.fill(); g.globalAlpha = 1;
+}
+function report() {
+  const m = last && last.m, two = p.slits === 'both', good = m && two && m.peaks.length >= 3 && (p.det === 'none' ? m.V >= .5 : last.vis >= .5) && last.count >= 2 * p.period;
+  const faint = m && Math.max(...last.I) < 1;
+  const det = p.det !== 'none', vis = m && two && p.shape === 'uniform' ? last.vis : null, long = last && last.count >= (det ? 400 : 2 * p.period), met = last && last.met, tot = met ? met[0] + met[1] : 0;
+  $('lV').textContent = vis === null ? 'Contraste' : 'Visibilité des franges'; $('bR').hidden = !det;
+  $('nL').textContent = tot ? Math.round(100 * met[0] / tot) + ' %' : '…'; $('nR').textContent = tot ? Math.round(100 * met[1] / tot) + ' %' : '…';
+  $('nV').textContent = m ? fr(vis === null ? m.V : Math.max(0, vis), 2) : '…'; $('nG').textContent = good ? fr(m.gap) : m ? 'aucun' : '…';
+  $('nT').textContent = two && p.shape === 'uniform' && p.signed && p.t <= p.reach ? fr(youngPrediction(p).at(1)) : 'sans objet'; $('nN').textContent = geom ? int(geom.n) : '…';
+  $('say').textContent = !last ? 'Mise en place des copitons…' : last.wait ? `Les copies se propagent : mesure dans ${last.wait} tics` : !long ? 'Mesure en cours…' : good ? "Franges d'interférence observées" : faint ? "Presque rien n'atteint l'écran" : det && vis !== null ? vis < .15 ? 'Plus de franges : distribution statistique' : 'Franges brouillées en partie par le détecteur' : 'Pas de franges régulières';
+}
+
+// ---------- Échanges avec le moteur ----------
+const W = new Worker('sim.js');
+W.onerror = () => { $('say').textContent = "Le moteur de calcul n'a pas pu démarrer dans ce navigateur."; };
+const post = o => W.postMessage(o);
+W.onmessage = ({ data: d }) => {
+  if (d.id !== id) return;
+  if (d.geom) { geom = d.geom; build(); furnish(); return; }
+  last = d;
+  const a = cloud.geometry.attributes.amp; if (a.array.length === d.cells.length) { a.array.set(d.cells); a.needsUpdate = true; const f = cloud.geometry.attributes.flux; if (d.flux.length) f.array.set(d.flux); else f.array.fill(0); f.needsUpdate = true; }
+  if (d.hits.length) { pg.fillStyle = 'rgba(255,232,214,.9)'; for (const [y, z] of d.hits) { const q = geom.zs.length > 1 ? p.t : 1; pg.beginPath(); pg.arc((z + (Math.random() - .5) * q + S.LZ / 2) * 10, 100 - (y + (Math.random() - .5) * q) * 9.5, 1.7, 0, 7); pg.fill(); } tex.needsUpdate = true; }
+  need = true; curve(); report();
+  setTimeout(() => post({ drawn: 1 }), slow ? 110 : 25);
+};
+function change(reset) { id++; last = null; wipe(); paint(); post({ id, p, reset }); if (geom) furnish(); report(); curve(); if (!running) play(true); }
+function play(on) { running = on; $('go').textContent = on ? 'Pause' : 'Reprendre'; post({ run: on }); }
+let wait = 0;
+$('ctl').addEventListener('input', e => { const k = e.target.id.slice(2), c = CTL.find(q => q[0] === k), v = e.target.value;
+  p = { ...p, [k]: k === 'signed' ? v === 'true' : typeof c[2] === 'object' ? v : (c[8] || same)(+v) };
+  if (k === 'shape') p.vary = v === 'uniform' ? 0 : p.vary || .5;
+  if (k === 'vary' && p.shape === 'uniform' && p.vary) p.shape = 'path';
+  paint(); clearTimeout(wait); wait = setTimeout(() => change(true), 180); });
+$('pre').addEventListener('click', e => { const i = e.target.dataset.i; if (i) { p = { ...BASE, ...PRE[i][1] }; change(true); } });
+$('sw').addEventListener('click', e => { const b = e.target.closest('.bar'); if (b) { p = { ...BASE, ...(b.dataset.k === 'force' ? WATCH : { burst: 1e6 }), [b.dataset.k]: +b.dataset.v }; change(true); $('stage').scrollIntoView({ block: 'center' }); } });
+$('go').onclick = () => play(!running); $('again').onclick = () => change(true);
+$('slow').onclick = () => { slow = !slow; $('slow').setAttribute('aria-pressed', slow); post({ slow }); };
+$('showB').onclick = () => { const v = mat.uniforms.showB; v.value = 1 - v.value; $('showB').setAttribute('aria-pressed', !!v.value); need = true; };
+$('view').onchange = e => { post({ view: e.target.value }); furnish(); };
+const start = d => { if (d && d.p) p = { ...BASE, ...d.p }; wipe(); paint(); size(); post({ id, p, view: 'half', still: matchMedia('(prefers-reduced-motion:reduce)').matches, run: true }); curve(); report(); draw(); };
+const hot = window.claude && window.claude.hot; if (hot && hot.snapshot) hot.snapshot(() => ({ p }));
+if (hot && hot.ready) hot.ready(start); else start(hot && hot.data);
+}
+</script></body></html>
