@@ -4,8 +4,8 @@ Site : https://tobe313.github.io/Copiton/
 
 Le document du modèle et neuf simulations à manipuler dans le navigateur. Ce travail est exploratoire et n’a pas été relu par des physiciens.
 
+- [Copitons à dimension cachée](https://tobe313.github.io/Copiton/dimension-cachee/) : L’anneau caché, puis la version à 24 voisins : atome, spin, Bell et gravité.
 - [Copitons au hasard](https://tobe313.github.io/Copiton/hasard/) : Les franges de Young, sur un réseau sans grille.
-- [Copitons à dimension cachée](https://tobe313.github.io/Copiton/dimension-cachee/) : Un petit anneau caché en chaque point donne une charge et une masse.
 - [Naissance d’un réseau](https://tobe313.github.io/Copiton/naissance/) : La loi de naissance construit un réseau, un copiton à la fois.
 - [Cônes de lumière spontanés](https://tobe313.github.io/Copiton/cones/) : Une vitesse limite apparaît sans être imposée.
 - [Copitons holographiques](https://tobe313.github.io/Copiton/holographie/) : L’information d’un volume se lit depuis sa surface.
